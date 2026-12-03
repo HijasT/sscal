@@ -395,7 +395,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       const a=document.createElement('a')
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
       a.href=url
-      a.download='incentive-report-'+report.engine+'-'+new Date().toISOString().split('T')[0]+'.csv'
+      a.download=report.filename+'.csv'
       a.click()
       setTimeout(()=>URL.revokeObjectURL(url),0)
     }catch(error){

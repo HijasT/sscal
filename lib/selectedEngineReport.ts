@@ -15,6 +15,8 @@ export interface CompactReport {
   rows: string[][]
   remainderFils: number
   poolFils: number
+  filename: string
+  summary: string[][]
 }
 export function buildSelectedEngineReport(input:{
   engine: IncentiveEngineChoice; results: readonly BulkResult[]; data: BulkCalculatedData;
@@ -71,15 +73,42 @@ export function buildSelectedEngineReport(input:{
         award.p1.toFixed(2),award.p2.toFixed(2),award.dubaiItBonus.toFixed(2)]
     })
   }
-  return {engine,period:data.sheets.join(' | '),rows,remainderFils,poolFils:toFils(pool)}
+  const comparison=engine!=='legacy'&&preview?.ok?preview:null
+  const rate=comparison?comparison.rate:data.tier.rate
+  const split=engine==='legacy'?data.p1Split:50
+  const summary=[
+    ['Engine',ENGINE_LABELS[engine]],
+    ['Team Achievement',(comparison?comparison.achievement:data.teamAchievement).toFixed(2)+'%'],
+    ['Current Tier',data.tier.name+' ('+rate+'% rate)'],
+    ['Total Pool (AED)',pool.toFixed(2)],
+    ['Pool Split (P1 / P2)',split+'% / '+(100-split)+'%'],
+    ['P1 Pool (Equal Share) (AED)',p1Pool.toFixed(2)],
+    ['P2 Pool (Performance Share) (AED)',p2Pool.toFixed(2)],
+    ['Staff Count',String(data.staffCount)],
+    ['Team Target (AED)',data.target.toFixed(2)],
+    ['Team Sales (AED)',data.teamSales.toFixed(2)],
+    ['Accounting Remainder (AED)',(remainderFils/100).toFixed(2)],
+  ]
+  return {engine,period:data.sheets.join(' | '),filename:reportPeriodFilename(data.sheets),summary,rows,remainderFils,poolFils:toFils(pool)}
+}
+export function reportPeriodFilename(sheets:readonly string[]):string {
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  const periods=sheets.map(sheet=>{
+    const match=sheet.trim().match(/^([A-Za-z]{3})\s*(\d{2}|\d{4})$/)
+    if(!match)return {label:sheet.trim().replace(/[^a-zA-Z0-9 _-]/g,'-'),order:Infinity}
+    const month=months.findIndex(m=>m.toLowerCase()===match[1].toLowerCase())
+    if(month<0)return {label:sheet.trim().replace(/[^a-zA-Z0-9 _-]/g,'-'),order:Infinity}
+    const year=Number(match[2])+(match[2].length===2?2000:0)
+    return {label:months[month]+' '+year,order:year*12+month}
+  }).sort((a,b)=>a.order-b.order)
+  return [...new Set(periods.map(p=>p.label))].join(', ')||'Incentives'
 }
 function quote(value:string):string {
   const safe=/^[=+\-@\t\r]/.test(value)?"'"+value:value
   return '"'+safe.replace(/"/g,'""')+'"'
 }
 export function compactReportCSV(report:CompactReport):string {
-  const metadata=[['Engine',ENGINE_LABELS[report.engine]],['Period',report.period]]
+  const metadata=[['Period',report.period],['Summary'],...report.summary]
   const body=[REPORT_COLUMNS.join(','),...report.rows.map(row=>[quote(row[0]),...row.slice(1)].join(','))]
-  return metadata.map(row=>row.map(quote).join(',')).join('\n')+'\n\n'+body.join('\n')+
-    '\n\n"Accounting Remainder (AED)","'+(report.remainderFils/100).toFixed(2)+'"\n'
+  return metadata.map(row=>row.map(quote).join(',')).join('\n')+'\n\n'+body.join('\n')+'\n'
 }
