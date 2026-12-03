@@ -25,25 +25,25 @@ test('Phase 3 pure selector preserves month, quarter, year and alltime behavior'
   assert.equal(selectBulkSheets(sheets,'alltime','Nov','26').length,2)
 })
 
-test('Phase 3 bulk service preserves golden payout, metadata and signed accounting remainder',()=>{
+test('Phase 3 bulk service preserves golden payout, metadata and bounded accounting remainder',()=>{
   const result=calculate(fixtures()[0])
   assert.equal(result.ok,true)
   if(!result.ok)return
   assert.equal(result.data.totalPool,2.50)
-  assert.equal(result.data.staffTotalFils,252)
-  assert.equal(result.data.remainderFils,-2)
+  assert.equal(result.data.staffTotalFils,247)
+  assert.equal(result.data.remainderFils,3)
   assert.equal(result.data.staffCount,3)
   assert.equal(result.data.target,100)
   assert.equal(result.data.teamSales,100)
   assert.deepEqual(result.results.map(p=>[p.name,p.p1,p.p2,p.totalIncentive]),[
-    ['Amir AE01-227',.42,.5,.92],
-    ['Cora AE03-101',.42,.38,.8],
-    ['Bela AE02-138',.42,.38,.8],
+    ['Amir AE01-227',.41,.5,.91],
+    ['Cora AE03-101',.41,.37,.78],
+    ['Bela AE02-138',.41,.37,.78],
   ])
   assert.equal(result.results[0].avgSalesPerDay,40/3)
   const csv=buildBulkCSV(result.results,result.data)
-  assert.match(csv,/"Accounting Remainder \(AED\)","-0.02"/)
-  assert.match(csv,/"Total Staff Payouts \(AED\)","2.52"/)
+  assert.match(csv,/"Accounting Remainder \(AED\)","0.03"/)
+  assert.match(csv,/"Total Staff Payouts \(AED\)","2.47"/)
   assert.match(csv,/"Amir AE01-227"/)
 })
 

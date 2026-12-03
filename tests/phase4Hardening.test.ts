@@ -11,7 +11,7 @@ import { parseExcelWorkbook } from '../lib/excelUtils'
 
 const { createGoldenXlsxBuffer } = require('./fixtures/goldenWorkbook.cjs')
 
-test('Phase 4 audit CSV reconciles full payout and retains signed remainder', () => {
+test('Phase 4 audit CSV reconciles full payout and retains bounded remainder', () => {
   const sheets = parseExcelWorkbook(XLSX.read(createGoldenXlsxBuffer(), { type: 'buffer' }), XLSX)
   const outcome = calculateBulkReport({ sheets: [sheets[0]], manualTarget: '',
     p1Split: 50, excludedStaff: new Set(), viewMode: 'monthly', tiers: HISTORICAL_LEGACY_TIERS })
@@ -20,8 +20,8 @@ test('Phase 4 audit CSV reconciles full payout and retains signed remainder', ()
   const text = buildBulkAuditCSV(outcome.results, outcome.data, [], '2026-11-17T00:00:00.000Z')
   assert.ok(text.includes(`"Application Version","${APP_VERSION}"`))
   assert.match(text, /"Reporting Mode","monthly"/)
-  assert.match(text, /"Accounting Remainder \(fils\)","-2"/)
-  assert.match(text, /"Accounting Remainder \(AED\)","-0.02"/)
+  assert.match(text, /"Accounting Remainder \(fils\)","3"/)
+  assert.match(text, /"Accounting Remainder \(AED\)","0.03"/)
   assert.match(text, /"Payout Policy","accounting-remainder-v1"/)
   assert.throws(() => buildBulkAuditCSV(outcome.results, { ...outcome.data, remainderFils: 0 }, [], '2026-11-17T00:00:00.000Z'), /Remainder/)
 })
