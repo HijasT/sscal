@@ -2,12 +2,11 @@
 import { Fragment, useState, useEffect, useRef, useMemo } from 'react'
 import { extractEmployeeCode, type ExcelData } from '@/lib/excelUtils'
 import { calculateBulkReport, selectBulkSheets, type BulkResult, type BulkCalculatedData, type BulkViewMode } from '@/lib/bulkCalculation'
-import { buildBulkCSV } from '@/lib/bulkCsv'
-import { buildBulkAuditCSV } from '@/lib/bulkAudit'
+import { buildSelectedEngineReport, compactReportCSV } from '@/lib/selectedEngineReport'
 import { nextBulkTierInfo, bulkCenterStats } from '@/lib/bulkPresentation'
 import { formatCurrency, loadTiers, loadStaffCenters } from '@/lib/utils'
 import { formattedPayout } from '@/lib/reportPayout'
-import { exportBulkToPDF } from '@/lib/pdfUtils'
+import { exportSelectedEnginePDF } from '@/lib/pdfUtils'
 import { DEFAULT_P1_SPLIT, CENTERS, APP_VERSION } from '@/lib/config'
 import { getFresh, setFresh, clearFresh } from '@/lib/storage'
 import { notify } from '@/lib/notify'
@@ -222,11 +221,11 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   // Never present stale or unverified Mr. Krabs figures as ranked payouts.
   const selectedSheet = viewMode === 'monthly' ? getSheetsForView()[0] : undefined
   const snapshotKey = JSON.stringify([
-    selectedSheet?.sheetName, calculatedData?.target,
+    selectedSheet?.sheetName, calculatedData?.target, selectedSheet?.staff.map(p=>[p.name,p.dubaiItCells,p.firstExplicitWorkedDay]),
     results.map(p => [p.name, p.sales, p.totalIncentive]),
   ])
   const krabsReady = engineChoice !== 'legacy' && !!selectedSheet &&
-    krabsSnapshot?.engine === engineChoice &&
+    krabsSnapshot?.engine === engineChoice && krabsSnapshot.bonusAed === bonusAed &&
     krabsSnapshot?.key === snapshotKey && krabsSnapshot.preview?.ok === true
   const dubaiEvidenceReady = !!selectedSheet && krabsSnapshot?.key === snapshotKey
   const dubaiCounts = dubaiEvidenceReady ? krabsSnapshot?.counts : undefined
@@ -258,7 +257,8 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
         const award = krabsSnapshot.preview?.ok
           ? krabsSnapshot.preview.staff.find(row => row.name === p.name)
           : undefined
-        return award ? { ...p, p1: award.p1, p2: award.p2, totalIncentive: award.totalIncentive } : p
+        return award ? { ...p, p1: award.p1, p2: award.p2, totalIncentive: award.totalIncentive,
+          contribution: engineChoice === 'scrooge' && krabsSnapshot.preview?.ok ? (krabsSnapshot.preview.eligibleRevenue > 0 ? (p.sales - (dubaiCounts?.[p.name] ?? 0)*10000)/krabsSnapshot.preview.eligibleRevenue*100 : 0) : p.contribution } : p
       })
     : legacyBonusLedger
       ? results.map(p => ({
@@ -373,41 +373,38 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     results, calculatedData, loadStaffCenters(), CENTERS, extractEmployeeCode
   )
 
-  const handleExportCSV = () => {
-    if (!results.length || !calculatedData) return
+  const activePreview=krabsReady && krabsSnapshot?.preview?.ok ? krabsSnapshot.preview : null
+  const activePool=engineChoice==='legacy'?calculatedData?.totalPool:activePreview?.pool
+  const activeRemainder=engineChoice==='legacy'?calculatedData?.remainderFils:activePreview?.accountingRemainderFils
+  const currentSheets=JSON.stringify(getSheetsForView().map(s=>s.sheetName))===JSON.stringify(calculatedData?.sheets)
+  const exportReady=!!calculatedData && currentSheets && calculatedData.p1Split===p1Split &&
+    (!target.trim() || Number(target)===calculatedData.target) &&
+    calculatedData.excludedCount===excludedStaff.size && results.every(p=>!excludedStaff.has(p.name)) &&
+    (engineChoice==='legacy'?(!selectedSheet||legacyBonusReady):krabsReady)
+  const getExportReport=()=>{
+    if(!exportReady||!calculatedData)throw new Error('Calculate and verify the selected engine first')
+    const byName=new Map(results.map(p=>[p.name,p]))
+    const ordered=sortedResults.map(p=>byName.get(p.name)!)
+    return buildSelectedEngineReport({engine:engineChoice,results:ordered,data:calculatedData,
+      legacyBonuses:legacyBonusLedger,preview:activePreview,counts:dubaiCounts,bonusAed})
+  }
+  const handleExportCSV=()=>{
     try {
-      const csv = buildBulkCSV(results, calculatedData, legacyBonusLedger)
-      const a = document.createElement('a')
-      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv'}))
-      a.href = url
-      a.download = `incentive-report-${new Date().toISOString().split('T')[0]}.csv`
+      const report=getExportReport()
+      const csv=compactReportCSV(report)
+      const a=document.createElement('a')
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+      a.href=url
+      a.download='incentive-report-'+report.engine+'-'+new Date().toISOString().split('T')[0]+'.csv'
       a.click()
-      // Browsers revoke this temporary URL when the next UI task completes.
-      setTimeout(() => URL.revokeObjectURL(url), 0)
-    } catch(error) {
-      notify({level:'error',title:'CSV export blocked',messages:[
-        error instanceof Error ? error.message : 'Could not export the report'
-      ]})
+      setTimeout(()=>URL.revokeObjectURL(url),0)
+    }catch(error){
+      notify({level:'error',title:'CSV export blocked',messages:[error instanceof Error?error.message:'Could not export report']})
     }
   }
-
-  const handleExportAudit = () => {
-    if (!results.length || !calculatedData) return
-    try {
-      const csv = buildBulkAuditCSV(
-        results, calculatedData, [...excludedStaff], new Date().toISOString(), legacyBonusLedger,
-      )
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = `incentive-audit-${new Date().toISOString().split('T')[0]}.csv`
-      anchor.click()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
-    } catch (error) {
-      notify({ level: 'error', title: 'Audit export blocked', messages: [
-        error instanceof Error ? error.message : 'Could not export audit report',
-      ] })
-    }
+  const handleExportPDF=async()=>{
+    try{await exportSelectedEnginePDF(getExportReport())}
+    catch(error){notify({level:'error',title:'PDF export blocked',messages:[error instanceof Error?error.message:'Could not export report']})}
   }
 
   // Forecast the CURRENT month only. The parser's last populated daily-sales
@@ -518,14 +515,12 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                 <div className="tier-badge" style={{background:`${calculatedData.tier.color}22`,color:calculatedData.tier.color,marginTop:0}}>{calculatedData.tier.rate}% rate</div>
               </div>
             </div>
-            <div className="stat-card"><div className="stat-label">Total Pool</div><div className="stat-value" style={{fontSize:'18px'}}>AED {formatCurrency(calculatedData.totalPool)}</div></div>
+            <div className="stat-card"><div className="stat-label">Total Pool</div><div className="stat-value" style={{fontSize:'18px'}}>{activePool==null?'Pending':'AED '+formatCurrency(activePool)}</div></div>
             <div className="stat-card">
               <div className="stat-label">Accounting Remainder</div>
-              <div className="stat-value" style={{fontSize:'18px'}}>AED {formatCurrency(calculatedData.remainderFils / 100)}</div>
+              <div className="stat-value" style={{fontSize:'18px'}}>{activeRemainder==null?'Pending':'AED '+formatCurrency(activeRemainder/100)}</div>
               <div style={{fontSize:'12px',color:'var(--text-secondary)'}}>
-                {calculatedData.remainderFils > 0 ? 'Unallocated balance — Accounting to decide'
-                  : calculatedData.remainderFils < 0 ? 'Rounded payouts exceed the pool — Accounting to review'
-                  : 'No rounding difference'}
+                {activeRemainder==null?'Selected engine awaiting verification':activeRemainder>0?'Unallocated balance — within the incentive pool':'No rounding difference'}
               </div>
             </div>
             <div className="stat-card"><div className="stat-label">Active Staff</div><div className="stat-value">{calculatedData.staffCount}</div></div>
@@ -708,8 +703,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             </p>
           )}
           {krabsReady && <p role="status" style={{fontSize:13,color:'var(--text-secondary)',marginBottom:12}}>
-            Showing {engineChoice === 'scrooge' ? 'Scrooge' : 'Mr. Krabs'} comparison payouts (including Dubai It bonus). Exports are unavailable for this scenario.
-            Summary and center metrics above remain Legacy-based.
+            Showing {engineChoice === 'scrooge' ? 'Scrooge' : 'Mr. Krabs'} comparison payouts (including Dubai It bonus). PDF and CSV use the selected engine. Total Pool and Accounting Remainder above reflect this engine; center metrics remain Legacy-based.
           </p>}
           {engineChoice === 'legacy' && selectedSheet && !legacyBonusReady && (
             <p role="status" style={{fontSize:12,color:'var(--warning)',marginBottom:8}}>
@@ -786,9 +780,9 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
 
           {/* Export */}
           <div style={{display:'flex',gap:'12px'}}>
-            <button className="btn btn-secondary" disabled={engineChoice !== 'legacy' || (!!selectedSheet && !legacyBonusReady)} onClick={handleExportCSV}><><DownloadIcon />Download CSV</></button>
-            <button className="btn btn-secondary" disabled={engineChoice !== 'legacy' || (!!selectedSheet && !legacyBonusReady)} onClick={handleExportAudit}><><DownloadIcon />Download Audit CSV</></button>
-            <button className="btn btn-secondary" disabled={engineChoice !== 'legacy' || (!!selectedSheet && !legacyBonusReady)} onClick={()=>exportBulkToPDF({ ...calculatedData, p1Split: calculatedData.p1Split ?? p1Split },results,legacyBonusLedger)}><><DownloadIcon />Download PDF</></button>
+            <button className="btn btn-secondary" disabled={!exportReady} onClick={handleExportCSV}><><DownloadIcon />Download CSV</></button>
+
+            <button className="btn btn-secondary" disabled={!exportReady} onClick={handleExportPDF}><><DownloadIcon />Download PDF</></button>
           </div>
         </div>
         {betaUnlocked && bulkSubtab === 'beta' && (

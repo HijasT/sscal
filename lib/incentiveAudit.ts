@@ -67,6 +67,7 @@ export function auditRoundedIncentives(
   try {
     if (!Number.isSafeInteger(remainderFils)) return 'Accounting remainder must be whole fils'
     const poolFils=inFils(pool)
+    if (remainderFils < 0 || remainderFils > poolFils) return 'Accounting Remainder must remain within the incentive pool'
     const p1Fils=inFils(p1Pool)
     const p2Fils=inFils(p2Pool)
     if (p1Fils+p2Fils!==poolFils) return 'P1 and P2 pools do not match the team pool'

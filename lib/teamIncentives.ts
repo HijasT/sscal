@@ -4,7 +4,7 @@
  */
 import { calculateIncentive, type CalculationResult, loadTiers } from './utils'
 import type { Tier } from './config'
-import { accountingRemainder, toFils } from './filsReconciliation'
+import { accountingRemainder, toFils, boundedAwardFils } from './filsReconciliation'
 
 export interface IncentiveStaffInput { name: string; sales: number }
 export interface OfficialStaffPayout {
@@ -52,8 +52,8 @@ export function calculateTeamIncentives(
     const p1PoolFils = toFils(raw[0].p1Pool)
     const p2PoolFils = poolFils - p1PoolFils
     if (p2PoolFils < 0) throw new Error('Invalid P1/P2 pool calculation')
-    const staffP1 = raw.map(person => toFils(person.myP1))
-    const staffP2 = raw.map(person => toFils(person.myP2))
+    const staffP1 = boundedAwardFils(raw.map(() => p1PoolFils / 100 / roster.length), p1PoolFils)
+    const staffP2 = boundedAwardFils(raw.map(person => p2PoolFils / 100 * (teamSales > 0 ? person.mySales / teamSales : 0)), p2PoolFils)
     const staff = roster.map((person, i) => ({
       name: person.name,
       sales: person.sales,

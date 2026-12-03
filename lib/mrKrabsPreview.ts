@@ -5,7 +5,7 @@
  * Accounting retains signed rounding/undistributable residuals in fils.
  * Not a representation of management-approved payroll without separate signoff.
  */
-import { toFils } from './filsReconciliation'
+import { toFils, boundedAwardFils } from './filsReconciliation'
 import { DEFAULT_TIERS, type Tier } from './config'
 
 export interface MrKrabsStaffInput {
@@ -98,8 +98,10 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   }
   const poolFils = toFils(eligibleRevenue * rate / 100)
   const pool = poolFils / 100
-  const p1Pool = (poolFils / 2) / 100
-  const p2Pool = (poolFils / 2) / 100
+  const p1PoolFils = Math.round(poolFils / 2)
+  const p2PoolFils = poolFils - p1PoolFils
+  const p1Pool = p1PoolFils / 100
+  const p2Pool = p2PoolFils / 100
   // P2 uses gross revenue in Krabs and non-Dubai-It revenue in Scrooge.
   // Both retain gross sales for achievement; the pool excludes full-price Dubai It.
   const p2Sales = (person: MrKrabsStaffInput) => p2Basis === 'gross'
@@ -122,12 +124,12 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   // retain only their pro-rated shares; they NEVER receive redistribution.
   const recipients = preliminary.filter(p => p.isExistingStaff && p.eligibleCalendarDays > 0)
   const recipientSales = recipients.reduce((sum, p) => sum + p2Sales(p), 0)
-  const staffResult = preliminary.map(p => {
+  const unrounded = preliminary.map(p => {
     const eligible = p.isExistingStaff && p.eligibleCalendarDays > 0
     const redistributedP1 = eligible && recipients.length > 0 ? withheldP1 / recipients.length : 0
     const redistributedP2 = eligible && recipientSales > 0 ? withheldP2 * p2Sales(p) / recipientSales : 0
-    const p1 = toFils(p.p1AfterProrata + redistributedP1) / 100
-    const p2 = toFils(p.p2AfterProrata + redistributedP2) / 100
+    const p1 = p.p1AfterProrata + redistributedP1
+    const p2 = p.p2AfterProrata + redistributedP2
     const dubaiItBonus = rate > 0 ? toFils(p.fullPriceDubaiItCount * bonusAed) / 100 : 0
     return {
       name: p.name, p1BeforeProrata: p.p1BeforeProrata, p2BeforeProrata: p.p2BeforeProrata,
@@ -137,6 +139,10 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
       totalIncentive: (toFils(p1) + toFils(p2) + toFils(dubaiItBonus)) / 100,
     }
   })
+  const p1Awards = boundedAwardFils(unrounded.map(p => p.p1), p1PoolFils)
+  const p2Awards = boundedAwardFils(unrounded.map(p => p.p2), p2PoolFils)
+  const staffResult = unrounded.map((p, i) => ({ ...p, p1: p1Awards[i] / 100, p2: p2Awards[i] / 100,
+    totalIncentive: (p1Awards[i] + p2Awards[i] + toFils(p.dubaiItBonus)) / 100 }))
   const roundedTeamFils = staffResult.reduce((sum, p) => sum + toFils(p.p1) + toFils(p.p2), 0)
   const undistributedProrata = (recipients.length ? 0 : withheldP1) + (recipientSales > 0 ? 0 : withheldP2)
   return {

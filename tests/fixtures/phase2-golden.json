@@ -67,31 +67,31 @@
             "name": "Cora AE03-101",
             "sales": 30,
             "workingDays": 2,
-            "p1": 0.42,
-            "p2": 0.38,
-            "total": 0.8
+            "p1": 0.41,
+            "p2": 0.37,
+            "total": 0.78
           },
           {
             "name": "Amir AE01-227",
             "sales": 40,
             "workingDays": 3,
-            "p1": 0.42,
+            "p1": 0.41,
             "p2": 0.5,
-            "total": 0.92
+            "total": 0.91
           },
           {
             "name": "Bela AE02-138",
             "sales": 30,
             "workingDays": 3,
-            "p1": 0.42,
-            "p2": 0.38,
-            "total": 0.8
+            "p1": 0.41,
+            "p2": 0.37,
+            "total": 0.78
           }
         ],
         "tierRate": 2.5,
         "poolFils": 250,
-        "staffTotalFils": 252,
-        "remainderFils": -2
+        "staffTotalFils": 247,
+        "remainderFils": 3
       }
     },
     {
@@ -140,22 +140,22 @@
             "sales": 70,
             "workingDays": 2,
             "p1": 1.05,
-            "p2": 1.23,
-            "total": 2.28
+            "p2": 1.22,
+            "total": 2.27
           },
           {
             "name": "Evan AE02-104",
             "sales": 50,
             "workingDays": 2,
             "p1": 1.05,
-            "p2": 0.88,
-            "total": 1.93
+            "p2": 0.87,
+            "total": 1.92
           }
         ],
         "tierRate": 3.5,
         "poolFils": 420,
-        "staffTotalFils": 421,
-        "remainderFils": -1
+        "staffTotalFils": 419,
+        "remainderFils": 1
       }
     }
   ]

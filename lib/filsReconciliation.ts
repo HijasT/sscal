@@ -40,3 +40,15 @@ export function remainderAED(remainderFils: number): number {
   if (!Number.isSafeInteger(remainderFils)) throw new Error('Invalid remainder')
   return remainderFils / 100
 }
+
+/** Preserve ordinary nearest-fils rounding when affordable. If it would
+ * overdraw a pool, round each raw award down instead; leave the residual
+ * with Accounting rather than arbitrarily picking employees to adjust. */
+export function boundedAwardFils(amounts: readonly number[], budgetFils: number): number[] {
+  if (!Number.isSafeInteger(budgetFils) || budgetFils < 0) throw new Error('Invalid pool budget')
+  const rounded = amounts.map(toFils)
+  if (rounded.reduce((sum, n) => sum + n, 0) <= budgetFils) return rounded
+  const down = amounts.map(n => Math.floor(n * 100 + 1e-7))
+  if (down.reduce((sum, n) => sum + n, 0) > budgetFils) throw new Error('Awards exceed pool budget')
+  return down
+}

@@ -2,7 +2,9 @@
 import { useState, useEffect, type ReactNode } from 'react'
 import { DEFAULT_P1_SPLIT, DEFAULT_STAFF_COUNT } from '@/lib/config'
 import { getFresh, setFresh, clearFresh } from '@/lib/storage'
-import { calculateIncentive, formatCurrency, type CalculationResult } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
+import { calculateIndividualEngine, type IndividualEngineResult } from '@/lib/individualEngine'
+import { readEnginePreferences, writeEnginePreferences, type IncentiveEngineChoice } from '@/lib/enginePreferences'
 import { toFils } from '@/lib/filsReconciliation'
 
 // Persists in-progress form inputs so switching tabs and coming back doesn't
@@ -15,6 +17,10 @@ interface PersistedInputs {
   mySales: string
   staffCount: string
   p1Split: number
+  teamDubaiIt: string
+  myDubaiIt: string
+  monthDays: string
+  eligibleDays: string
 }
 
 function loadPersistedInputs(): Partial<PersistedInputs> {
@@ -34,7 +40,18 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
   const [mySales, setMySales] = useState(persisted.mySales ?? '')
   const [staffCount, setStaffCount] = useState(persisted.staffCount ?? String(DEFAULT_STAFF_COUNT))
   const [p1Split, setP1Split] = useState(persisted.p1Split ?? DEFAULT_P1_SPLIT)
-  const [results, setResults] = useState<CalculationResult | null>(null)
+  const [engine,setEngine]=useState<IncentiveEngineChoice>('legacy')
+  const [bonus,setBonus]=useState('500')
+  const [teamDubaiIt,setTeamDubaiIt]=useState(persisted.teamDubaiIt ?? '0')
+  const [myDubaiIt,setMyDubaiIt]=useState(persisted.myDubaiIt ?? '0')
+  const [monthDays,setMonthDays]=useState(persisted.monthDays ?? '31')
+  const [eligibleDays,setEligibleDays]=useState(persisted.eligibleDays ?? '31')
+  const [results, setResults] = useState<IndividualEngineResult | null>(null)
+  useEffect(()=>{const prefs=readEnginePreferences();setEngine(prefs.engine);setBonus(String(prefs.bonusAed))},[])
+  const changeEngine=(value:IncentiveEngineChoice)=>{setResults(null);setEngine(value);writeEnginePreferences({...readEnginePreferences(),engine:value})}
+  const changeBonus=(value:string)=>{setBonus(value);if(/^\d+(?:\.\d{0,2})?$/.test(value)&&Number(value)<=100000){
+    try {writeEnginePreferences({...readEnginePreferences(),bonusAed:Number(value)})} catch {}
+  }}
   // Individual payouts are independently rounded to whole fils. The final
   // team-wide difference is visible in Bulk for Accounting to resolve.
   const estimate = results && !results.error
@@ -44,8 +61,8 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (!teamTarget && !teamSales && !mySales) return clearFresh('session', STORAGE_KEY)
-    setFresh('session', STORAGE_KEY, JSON.stringify({ teamTarget, teamSales, mySales, staffCount, p1Split }))
-  }, [teamTarget, teamSales, mySales, staffCount, p1Split])
+    setFresh('session', STORAGE_KEY, JSON.stringify({ teamTarget, teamSales, mySales, staffCount, p1Split,teamDubaiIt,myDubaiIt,monthDays,eligibleDays }))
+  }, [teamTarget, teamSales, mySales, staffCount, p1Split,teamDubaiIt,myDubaiIt,monthDays,eligibleDays])
 
   const calculate = () => {
     // Number() rejects partial strings such as "100abc" instead of accepting 100.
@@ -55,7 +72,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     const my = mySales.trim() ? Number(mySales) : 0
     const staff = staffCount.trim() ? Number(staffCount) : NaN
 
-    const result = calculateIncentive(target, sales, my, staff, p1Split)
+    const result = calculateIndividualEngine({target,sales,mySales:my,staff,split:p1Split,engine,teamDubaiIt:Number(teamDubaiIt),myDubaiIt:Number(myDubaiIt),bonusAed:bonus.trim()?Number(bonus):NaN,days:Number(eligibleDays),monthDays:Number(monthDays)})
     setResults(result)
   }
 
@@ -69,7 +86,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     const handle = setTimeout(calculate, 400)
     return () => clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamTarget, teamSales, mySales, staffCount, p1Split])
+  }, [teamTarget, teamSales, mySales, staffCount, p1Split, engine, bonus, teamDubaiIt, myDubaiIt, monthDays, eligibleDays])
 
   return (
     <section className="card">
@@ -79,6 +96,12 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
         <h2 className="card-title">Calculate Your Incentive</h2>
       </div>
 
+      <div className="form-group">
+        <label htmlFor="individual-incentive-engine">Incentive Engine</label>
+        <select id="individual-incentive-engine" value={engine} onChange={e=>changeEngine(e.target.value as IncentiveEngineChoice)}>
+          <option value="legacy">Legacy Engine</option><option value="mr-krabs">Mr. Krabs Engine</option><option value="scrooge">Scrooge Engine</option>
+        </select>
+      </div>
       <div className="form-grid">
         <div className="form-group">
           <label>Team Target (AED)</label>
@@ -122,7 +145,16 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
         </div>
       </div>
 
-      <div className="slider-section">
+      <div className="form-grid">
+        <div className="form-group"><label htmlFor="individual-team-dubai-it">Team Dubai It count (full-price)</label><input id="individual-team-dubai-it" type="number" min="0" step="1" value={teamDubaiIt} onChange={e=>setTeamDubaiIt(e.target.value)}/></div>
+        <div className="form-group"><label htmlFor="individual-my-dubai-it">My Dubai It count (full-price)</label><input id="individual-my-dubai-it" type="number" min="0" step="1" value={myDubaiIt} onChange={e=>setMyDubaiIt(e.target.value)}/></div>
+        <div className="form-group"><label htmlFor="individual-bonus">Dubai It bonus (AED/package)</label><input id="individual-bonus" type="number" min="0" step=".01" value={bonus} onChange={e=>changeBonus(e.target.value)}/></div>
+        {engine!=='legacy'&&<>
+          <div className="form-group"><label htmlFor="individual-month">Month</label><select id="individual-month" value={monthDays} onChange={e=>{setMonthDays(e.target.value);setEligibleDays(e.target.value)}}><option value="30">November 2026</option><option value="31">December 2026</option></select></div>
+          <div className="form-group"><label htmlFor="individual-days">Eligible calendar days</label><input id="individual-days" type="number" min="0" max={monthDays} step="1" value={eligibleDays} onChange={e=>setEligibleDays(e.target.value)}/></div>
+        </>}
+      </div>
+      {engine==='legacy'?<div className="slider-section">
         <div className="slider-header">
           <span className="slider-label">Pool Split Distribution</span>
           <div className="slider-values">
@@ -145,7 +177,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
           <span>75/25</span>
           <span>100/0</span>
         </div>
-      </div>
+      </div>:<p style={{fontSize:12,color:"var(--text-muted)"}}>Fixed P1/P2 split: 50/50. Individual estimate excludes redistribution.</p>}
 
       <button className="btn btn-primary btn-block" onClick={calculate}>
         <span>Calculate Incentive</span>
@@ -186,7 +218,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
             </div>
           </div>
           
-          {results.tier.rate > 0 && (
+          {(results.tier.rate > 0 || results.dubaiItBonus > 0) && (
             <>
               <div className="breakdown-section">
                 <div className="breakdown-row">
@@ -199,15 +231,15 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
                   <span className="breakdown-value">AED {formatCurrency(estimate?.p2 ?? 0)}</span>
                 </div>
                 
+                <div className="breakdown-row"><span className="breakdown-label">Dubai It Bonus</span><span className="breakdown-value">AED {formatCurrency(results.dubaiItBonus)}</span></div>
                 <div className="breakdown-row total-row">
                   <span className="breakdown-label">TOTAL INCENTIVE</span>
-                  <span className="breakdown-value">AED {formatCurrency((estimate?.p1 ?? 0)+(estimate?.p2 ?? 0))}</span>
+                  <span className="breakdown-value">AED {formatCurrency((estimate?.p1 ?? 0)+(estimate?.p2 ?? 0)+results.dubaiItBonus)}</span>
                 </div>
               </div>
               
               <p style={{fontSize:'12px', color:'var(--text-muted)', marginTop:'12px'}}>
-                Individual P1 and P2 amounts are rounded independently. Bulk Calculator
-                shows the team-wide Accounting Remainder; it is not assigned to staff.
+                Individual estimates use conservative whole-fils rounding and exclude redistribution. Bulk Calculator shows the team-wide Accounting Remainder and exact roster-based payouts.
               </p>
               <div style={{marginTop: '16px', padding: '12px', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', fontFamily: "'JetBrains Mono', monospace"}}>
                 P1 Pool: {formatCurrency(results.p1Pool)} ÷ {staffCount} staff | P2 Pool: {formatCurrency(results.p2Pool)} × {results.myContribution.toFixed(2)}%

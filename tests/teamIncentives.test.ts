@@ -17,20 +17,20 @@ const payout = (roster=people, split=50) => {
   return outcome.value
 }
 
-test('independently rounded P1/P2 awards remain unchanged and accounting receives the difference',()=>{
+test('overdrawn P1/P2 rounding falls back to downward rounding within each pool',()=>{
   const result=payout()
   assert.equal(result.pool,2.50)
   assert.equal(result.p1Pool,1.25)
   assert.equal(result.p2Pool,1.25)
   assert.deepEqual(result.staff.map(p=>[p.name,p.p1,p.p2,p.totalIncentive]), [
-    ['Cora AE03-101',.42,.38,.80],
-    ['Amir AE01-227',.42,.50,.92],
-    ['Bela AE02-138',.42,.38,.80],
+    ['Cora AE03-101',.41,.37,.78],
+    ['Amir AE01-227',.41,.50,.91],
+    ['Bela AE02-138',.41,.37,.78],
   ])
-  assert.equal(result.staffTotalFils,252)
-  assert.equal(result.p1RemainderFils,-1)
-  assert.equal(result.p2RemainderFils,-1)
-  assert.equal(result.remainderFils,-2)
+  assert.equal(result.staffTotalFils,247)
+  assert.equal(result.p1RemainderFils,2)
+  assert.equal(result.p2RemainderFils,1)
+  assert.equal(result.remainderFils,3)
   assert.equal(auditRoundedIncentives(100,result.pool,result.p1Pool,result.p2Pool,result.staff,result.remainderFils),null)
   assert.match(auditRoundedIncentives(100,result.pool,result.p1Pool,result.p2Pool,result.staff,0) ?? '',/Remainder/)
 })
@@ -49,6 +49,7 @@ test('all splits and excluded rosters reconcile pool through Accounting Remainde
       const result=payout(roster,split)
       const sales=roster.reduce((sum,p)=>sum+p.sales,0)
       assert.equal(auditRoundedIncentives(sales,result.pool,result.p1Pool,result.p2Pool,result.staff,result.remainderFils),null)
+      assert.ok(result.remainderFils >= 0 && result.remainderFils <= result.poolFils)
       assert.equal(result.staffTotalFils+result.remainderFils,result.poolFils)
       assert.equal(result.p1RemainderFils+result.p2RemainderFils,result.remainderFils)
       assert.ok(result.staff.every(p=>Math.abs(p.totalIncentive*100-Math.round(p.totalIncentive*100))<1e-6))
