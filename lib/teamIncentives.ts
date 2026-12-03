@@ -53,7 +53,7 @@ export function calculateTeamIncentives(
     const p2PoolFils = poolFils - p1PoolFils
     if (p2PoolFils < 0) throw new Error('Invalid P1/P2 pool calculation')
     const staffP1 = boundedAwardFils(raw.map(() => p1PoolFils / 100 / roster.length), p1PoolFils)
-    const staffP2 = boundedAwardFils(raw.map(person => p2PoolFils / 100 * person.myContribution / 100), p2PoolFils)
+    const staffP2 = boundedAwardFils(raw.map(person => p2PoolFils / 100 * (teamSales > 0 ? person.mySales / teamSales : 0)), p2PoolFils)
     const staff = roster.map((person, i) => ({
       name: person.name,
       sales: person.sales,
