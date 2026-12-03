@@ -10,6 +10,9 @@ const currentStaff = [
 ]
 
 async function uploadGolden(page, { dismissWarning = true } = {}) {
+  // The golden expectations below describe November, not the latest calendar month.
+  // Freeze the date so December and later CI runs exercise the same fixture.
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00Z'))
   await page.goto('/')
   await page.getByRole('button',{name:'Calculator',exact:true}).click()
   await page.locator('input[type="file"]').setInputFiles({
