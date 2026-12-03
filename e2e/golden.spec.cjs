@@ -39,9 +39,11 @@ test('upload XLSX and export exact golden CSV and PDF accounting totals', async 
   const downloadCSV=page.waitForEvent('download')
   await page.getByRole('button',{name:'Download CSV'}).click()
   const csvDownload=await downloadCSV
-  expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/)
+  expect(csvDownload.suggestedFilename()).toBe('Nov 2026.csv')
   const csv=readFileSync(await csvDownload.path(),'utf8')
   expect(csv).toContain('"Engine","Legacy Engine"')
+  expect(csv).toContain('"Team Achievement","100.00%"')
+  expect(csv).toContain('"Total Pool (AED)","3.00"')
   expect(csv).not.toContain('Pkg/Day')
   expect(csv).toContain('"Accounting Remainder (AED)","0.00"')
   expect(csv).toContain('"Cora AE03-101"')
@@ -55,7 +57,7 @@ test('upload XLSX and export exact golden CSV and PDF accounting totals', async 
   const downloadPDF=page.waitForEvent('download')
   await page.getByRole('button',{name:'Download PDF'}).click()
   const pdfDownload=await downloadPDF
-  expect(pdfDownload.suggestedFilename()).toMatch(/\.pdf$/)
+  expect(pdfDownload.suggestedFilename()).toBe('Nov 2026.pdf')
   const pdfBytes=readFileSync(await pdfDownload.path())
   expect(pdfBytes.subarray(0,4).toString()).toBe('%PDF')
   const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs')
@@ -68,6 +70,9 @@ test('upload XLSX and export exact golden CSV and PDF accounting totals', async 
   }
   expect(text).toContain('Accounting Remainder')
   expect(text).toContain('Legacy Engine')
+  expect(text).toContain('Team Achievement')
+  expect(text).toContain('Team Sales')
+  expect(text).toContain('Total Pool')
   expect(text).toContain('0.00')
 })
 

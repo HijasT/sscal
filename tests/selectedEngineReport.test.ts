@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {calculateBulkReport} from '../lib/bulkCalculation'
 import {previewMrKrabs,previewScrooge} from '../lib/mrKrabsPreview'
-import {buildSelectedEngineReport,compactReportCSV,REPORT_COLUMNS} from '../lib/selectedEngineReport'
+import {buildSelectedEngineReport,compactReportCSV,REPORT_COLUMNS,reportPeriodFilename} from '../lib/selectedEngineReport'
 import {calculateIndividualEngine} from '../lib/individualEngine'
 import {boundedAwardFils,toFils} from '../lib/filsReconciliation'
 
@@ -20,6 +20,11 @@ test('all engine reports contain only the compact columns and reconcile without 
   assert.equal(report.rows.reduce((n,row)=>n+toFils(Number(row[7]))+toFils(Number(row[8])),0)+report.remainderFils,report.poolFils)
   assert.ok(report.remainderFils>=0&&report.remainderFils<=report.poolFils)
   assert.equal(report.rows[0][5],engine==='scrooge'?'55.56':'63.64')
+  assert.equal(report.filename,'Nov 2026')
+  const summary=Object.fromEntries(report.summary)
+  assert.equal(summary['Total Pool (AED)'],engine==='legacy'?'3850.00':'3150.00')
+  assert.equal(summary['Team Sales (AED)'],'110000.00')
+  assert.equal(summary['Accounting Remainder (AED)'],(report.remainderFils/100).toFixed(2))
   assert.match(compactReportCSV(report),/Accounting Remainder/)
   assert.doesNotMatch(compactReportCSV(report),/Pkg\/Day|Max KPI|Staff Payouts/)
  }
@@ -48,4 +53,8 @@ test('individual estimates use engine-specific pool and revenue share',()=>{
  assert.equal(l.totalPool,21000)
  assert.equal(calculateIndividualEngine({...input,engine:'scrooge',days:9}).dubaiItBonus,2000)
  assert.ok(calculateIndividualEngine({...input,engine:'scrooge',myDubaiIt:11}).error)
+})
+
+test('period filenames use actual calculated months and years',()=>{
+ assert.equal(reportPeriodFilename(['Dec 26','Nov26','Jan 27']),'Nov 2026, Dec 2026, Jan 2027')
 })
