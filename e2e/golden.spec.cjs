@@ -38,16 +38,15 @@ test('upload XLSX and export exact golden CSV and PDF accounting totals', async 
   const csvDownload=await downloadCSV
   expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/)
   const csv=readFileSync(await csvDownload.path(),'utf8')
-  expect(csv).toContain('"Total Incentive Pool (AED)","3.00"')
-  expect(csv).toContain('"Total Staff Payouts (AED)","3.00"')
+  expect(csv).toContain('"Engine","Legacy Engine"')
+  expect(csv).not.toContain('Pkg/Day')
   expect(csv).toContain('"Accounting Remainder (AED)","0.00"')
   expect(csv).toContain('"Cora AE03-101"')
   for(const person of currentStaff) {
     const line=csv.split('\n').find(row=>row.includes('"' + person.name + '"'))
     expect(line).toBeTruthy()
-    expect(line.split(',').slice(-5)).toEqual([
-      person.p1.toFixed(2),person.p2.toFixed(2),'0','0.00',person.total.toFixed(2),
-    ])
+    expect(line.split(',').slice(-4)).toEqual(['0',person.p1.toFixed(2),person.p2.toFixed(2),'0.00'])
+    expect(line.split(',')[1]).toBe(person.total.toFixed(2))
   }
 
   const downloadPDF=page.waitForEvent('download')
@@ -65,7 +64,7 @@ test('upload XLSX and export exact golden CSV and PDF accounting totals', async 
     text+=content.items.map(item=>item.str).join(' ') + '\n'
   }
   expect(text).toContain('Accounting Remainder')
-  expect(text).toContain('Staff Payout')
+  expect(text).toContain('Legacy Engine')
   expect(text).toContain('0.00')
 })
 
@@ -100,16 +99,13 @@ test('Individual mode preserves independently rounded personal awards',async ({p
   await expect(page.getByText('team-wide Accounting Remainder',{exact:false})).toBeVisible()
 })
 
-test('Phase 4 audit CSV downloads signed accounting reconciliation and input policy', async ({page}) => {
+test('compact download excludes extra audit columns', async ({page}) => {
   await uploadGolden(page)
-  const pending = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download Audit CSV' }).click()
-  const downloaded = await pending
-  expect(downloaded.suggestedFilename()).toMatch(/^incentive-audit-.*\.csv$/)
-  const csv = readFileSync(await downloaded.path(), 'utf8')
-  expect(csv).toMatch(/"Application Version","\d+\.\d+\.\d+"/)
-  expect(csv).toContain('"Payout Policy","accounting-remainder-v1"')
-  expect(csv).toContain('"Accounting Remainder (fils)","0"')
+  await expect(page.getByRole('button',{name:'Download Audit CSV'})).toHaveCount(0)
+  const pending=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Download CSV'}).click()
+  const csv=readFileSync(await (await pending).path(),'utf8')
+  expect(csv).toContain('Name,Total Incentive (AED),Packages,Clients,Sales (AED),Revenue Share %,Dubai It,P1 (AED),P2 (AED),Dubai It Bonus (AED)')
   expect(csv).toContain('"Accounting Remainder (AED)","0.00"')
 })
 

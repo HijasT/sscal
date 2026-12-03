@@ -86,7 +86,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     const handle = setTimeout(calculate, 400)
     return () => clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamTarget, teamSales, mySales, staffCount, p1Split])
+  }, [teamTarget, teamSales, mySales, staffCount, p1Split, engine, bonus, teamDubaiIt, myDubaiIt, monthDays, eligibleDays])
 
   return (
     <section className="card">
