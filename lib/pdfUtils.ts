@@ -134,3 +134,20 @@ function getViewTitle(viewMode: string, firstSheet: string): string {
   }
   return titles[viewMode] || viewMode
 }
+
+/** Compact selected-engine PDF; the same validated rows are used by CSV. */
+export async function exportSelectedEnginePDF(report: import('./selectedEngineReport').CompactReport) {
+  const [{jsPDF},{default:autoTable},{ENGINE_LABELS,REPORT_COLUMNS}]=await Promise.all([
+    import('jspdf'),import('jspdf-autotable'),import('./selectedEngineReport')
+  ])
+  const doc=new jsPDF({orientation:'landscape'})
+  doc.setFontSize(18)
+  doc.text('Team Incentives Report',14,17)
+  doc.setFontSize(11)
+  doc.text(ENGINE_LABELS[report.engine]+' | '+report.period,14,25)
+  doc.text('Accounting Remainder (AED): '+(report.remainderFils/100).toFixed(2),14,32)
+  autoTable(doc,{startY:38,head:[REPORT_COLUMNS],body:report.rows,theme:'grid',
+    styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[53,80,122]},
+    columnStyles:{0:{cellWidth:46}},margin:{bottom:15}})
+  doc.save('team-incentives-'+report.engine+'-'+new Date().toISOString().split('T')[0]+'.pdf')
+}
