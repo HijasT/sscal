@@ -7,6 +7,7 @@ import { inferJoinerEligibility } from '../lib/joinerInference'
 import { previewMrKrabs, previewScrooge } from '../lib/mrKrabsPreview'
 import { DEFAULT_TIERS } from '../lib/config'
 import { getTier, isObsoleteLegacyDefaultTiers } from '../lib/utils'
+import { calculateIndividualEngine } from '../lib/individualEngine'
 
 test('package-price additive parser counts only standalone 10000 sales', () => {
   const detected = inspectDubaiItCell({ f:'1000+10000+1695+10000', v:22695 }, 20, 'AJ21')
@@ -214,10 +215,23 @@ test('Scrooge pro-rata redistribution uses only existing staff non-Dubai-It reve
  assert.equal(a.staff[2].redistributedP1,0)
  assert.equal(a.staff[2].redistributedP2,0)
  assert.equal(a.staff[0].redistributedP1,a.staff[1].redistributedP1)
- assert.ok(a.staff[1].redistributedP2>a.staff[0].redistributedP2)
+ assert.equal(a.staff[0].redistributedP2,0)
+ assert.equal(a.staff[1].redistributedP2,0)
+ assert.equal(a.staff[2].redistributedP2,0)
+ assert.equal(a.staff[0].p2,75) // 750 * 5k / 50k; no calendar pro-rata
+ assert.equal(a.staff[1].p2,525) // 750 * 35k / 50k; no redistribution
+ assert.equal(a.staff[2].p2,150) // 750 * 10k / 50k; full new-joiner revenue share
  assert.equal(a.staff[0].dubaiItBonus,2500)
  assert.equal(a.staff.reduce((n,p)=>n+p.p1+p.p2,0)+a.accountingRemainderFils/100,a.pool)
 })
+test('Scrooge individual estimate prorates P1 only and preserves full revenue-based P2 for a new joiner',()=>{
+ const result=calculateIndividualEngine({target:100000,sales:100000,mySales:10000,staff:3,split:50,
+   engine:'scrooge',teamDubaiIt:5,myDubaiIt:0,bonusAed:500,days:15,monthDays:30})
+ assert.equal(result.error,undefined)
+ assert.equal(result.myP1,125)
+ assert.equal(result.myP2,150)
+})
+
 test('Scrooge all-Dubai-It revenue has zero P1/P2 pool but still pays qualifying package bonus',()=>{
  const result=previewScrooge({period:'Dec 26',daysInMonth:31,teamTarget:10000,bonusAed:500,
  staff:[{name:'A',sales:10000,fullPriceDubaiItCount:1,eligibleCalendarDays:31,isExistingStaff:true}]})
