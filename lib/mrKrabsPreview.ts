@@ -1,7 +1,8 @@
 /** Mr. Krabs policy scenario: November/December 2026 only.
- * Confirmed user model: 50/50 P1/P2, P2 uses gross team sales; apply calendar
- * eligibility then redistribute each withheld pool ONCE to existing staff only.
- * P1 redistribution weights are equal; P2 weights are gross sales shares.
+ * Confirmed user model: 50/50 P1/P2. Both engines apply calendar eligibility
+ * to P1; Mr. Krabs also prorates and redistributes P2, while Scrooge preserves
+ * each employee's full revenue-weighted P2 entitlement without redistribution.
+ * P1 redistribution is equal among eligible existing staff.
  * Accounting retains signed rounding/undistributable residuals in fils.
  * Not a representation of management-approved payroll without separate signoff.
  */
@@ -107,19 +108,20 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   const p2Sales = (person: MrKrabsStaffInput) => p2Basis === 'gross'
     ? person.sales : person.sales - person.fullPriceDubaiItCount * 10000
   const p2Denominator = p2Basis === 'gross' ? teamSales : eligibleRevenue
-  // One redistribution pass: calculate withheld P1 and P2 from original
-  // allocations, then distribute that fixed amount with original weight
-  // types only to eligible (>0 days) employees. No recursion.
+  // Mr. Krabs prorates both pools. Scrooge prorates P1 only: P2 is earned
+  // from actual eligible revenue and is never reduced or redistributed by tenure.
   const preliminary = staff.map(person => {
     const p1BeforeProrata = p1Pool / staff.length
     const p2BeforeProrata = p2Denominator ? p2Pool * p2Sales(person) / p2Denominator : 0
     const factor = person.eligibleCalendarDays / daysInMonth
     const p1AfterProrata = p1BeforeProrata * factor
-    const p2AfterProrata = p2BeforeProrata * factor
+    const p2AfterProrata = p2Basis === 'gross' ? p2BeforeProrata * factor : p2BeforeProrata
     return { ...person, p1BeforeProrata, p2BeforeProrata, p1AfterProrata, p2AfterProrata }
   })
   const withheldP1 = preliminary.reduce((sum, p) => sum + p.p1BeforeProrata - p.p1AfterProrata, 0)
-  const withheldP2 = preliminary.reduce((sum, p) => sum + p.p2BeforeProrata - p.p2AfterProrata, 0)
+  const withheldP2 = p2Basis === 'gross'
+    ? preliminary.reduce((sum, p) => sum + p.p2BeforeProrata - p.p2AfterProrata, 0)
+    : 0
   // Old staff must appear in the previous calendar-month roster. New joiners
   // retain only their pro-rated shares; they NEVER receive redistribution.
   const recipients = preliminary.filter(p => p.isExistingStaff && p.eligibleCalendarDays > 0)
@@ -127,7 +129,8 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   const unrounded = preliminary.map(p => {
     const eligible = p.isExistingStaff && p.eligibleCalendarDays > 0
     const redistributedP1 = eligible && recipients.length > 0 ? withheldP1 / recipients.length : 0
-    const redistributedP2 = eligible && recipientSales > 0 ? withheldP2 * p2Sales(p) / recipientSales : 0
+    const redistributedP2 = p2Basis === 'gross' && eligible && recipientSales > 0
+      ? withheldP2 * p2Sales(p) / recipientSales : 0
     const p1 = p.p1AfterProrata + redistributedP1
     const p2 = p.p2AfterProrata + redistributedP2
     const dubaiItBonus = rate > 0 ? toFils(p.fullPriceDubaiItCount * bonusAed) / 100 : 0
