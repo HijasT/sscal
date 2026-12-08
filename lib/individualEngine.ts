@@ -28,7 +28,9 @@ export function calculateIndividualEngine(input: {
     const factor=engine==='legacy'?1:days/monthDays
     // No complete roster: conservative estimate before redistribution.
     const myP1=Math.floor(p1PoolFils/staff*factor+1e-7)/100
-    const myP2=Math.floor(p2PoolFils*share*factor+1e-7)/100
+    // Scrooge P2 is based on the revenue actually generated, not calendar tenure.
+    const p2Factor=engine==='scrooge'?1:factor
+    const myP2=Math.floor(p2PoolFils*share*p2Factor+1e-7)/100
     const qualifies=engine==='legacy'?base.teamAchievement>=80:base.tier.rate>0
     const dubaiItBonus=qualifies?toFils(myDubaiIt*bonusAed)/100:0
     return {...base,totalPool:poolFils/100,p1Pool:p1PoolFils/100,p2Pool:p2PoolFils/100,
