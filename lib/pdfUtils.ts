@@ -98,7 +98,7 @@ export async function exportBulkToPDF(calculatedData: BulkCalculatedData, result
 
   autoTable(doc, {
     startY: finalY + 3,
-    head: [['Rank', 'Name', 'Total (AED)', 'Packages', 'Converted Clients', 'Sales (AED)', 'Days', 'Pkg/Day', 'Sales/Day', 'Clients/Day', 'Max KPI Clients', '% Share', 'P1 (AED)', 'P2 (AED)', ...(bonusSummary && bonusSummary.totalBonusFils > 0 ? ['Dubai It','Dubai It Bonus (AED)'] : [])]],
+    head: [['Rank', 'Name', 'Total (AED)', 'Packages', 'Converted Clients', 'Sales (AED)', 'Days', 'Pkg/Day', 'Sales/Day', 'Converted Clients/Day', 'Max KPI Converted Clients', '% Share', 'P1 (AED)', 'P2 (AED)', ...(bonusSummary && bonusSummary.totalBonusFils > 0 ? ['Dubai It','Dubai It Bonus (AED)'] : [])]],
     body: tableData,
     theme: 'grid',
     headStyles: { fillColor: [53, 80, 122] as [number, number, number], textColor: [255, 255, 255] as [number, number, number], fontSize: 9 },
