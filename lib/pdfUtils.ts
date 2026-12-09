@@ -137,8 +137,8 @@ function getViewTitle(viewMode: string, firstSheet: string): string {
 
 /** Compact selected-engine PDF; the same validated rows are used by CSV. */
 export async function exportSelectedEnginePDF(report: import('./selectedEngineReport').CompactReport) {
-  const [{jsPDF},{default:autoTable},{REPORT_COLUMNS}]=await Promise.all([
-    import('jspdf'),import('jspdf-autotable'),import('./selectedEngineReport')
+  const [{jsPDF},{default:autoTable}]=await Promise.all([
+    import('jspdf'),import('jspdf-autotable')
   ])
   const doc=new jsPDF({orientation:'landscape'})
   doc.setFontSize(18)
@@ -154,7 +154,7 @@ export async function exportSelectedEnginePDF(report: import('./selectedEngineRe
     columnStyles:{0:{fontStyle:'bold',cellWidth:125},1:{fontStyle:'bold',textColor:[53,80,122]}},
     margin:{bottom:15}})
   const tableY=(doc as typeof doc & {lastAutoTable?:{finalY:number}}).lastAutoTable?.finalY??summaryY+88
-  autoTable(doc,{startY:tableY+7,head:[REPORT_COLUMNS],body:report.rows,theme:'grid',
+  autoTable(doc,{startY:tableY+7,head:[report.columns],body:report.rows,theme:'grid',
     styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[53,80,122]},
     columnStyles:{0:{cellWidth:46,fontStyle:'bold'},1:{fontStyle:'bold'}},margin:{bottom:15}})
   doc.save(report.filename+'.pdf')
