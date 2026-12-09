@@ -255,6 +255,13 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
         return [person.name,{count,discountedCount:discounted,amount:Math.round((fullBonus + discounted * 500) * 100) / 100}]
       }))
     : undefined
+  const activePreview=engineReady && engineSnapshot?.preview?.ok ? engineSnapshot.preview : null
+  const activePool=engineChoice==='legacy'?calculatedData?.totalPool:activePreview?.pool
+  const activeRemainder=engineChoice==='legacy'?calculatedData?.remainderFils:activePreview?.accountingRemainderFils
+  const activeBonusTotalFils = engineChoice === 'legacy'
+    ? (legacyBonusLedger ? Object.values(legacyBonusLedger).reduce((sum, award) => sum + Math.round(award.amount * 100), 0) : 0)
+    : (activePreview?.ok ? Math.round(activePreview.totalDubaiItBonus * 100) : 0)
+  const hasDubaiItBonus = activeBonusTotalFils > 0
   const displayResults: BulkResult[] = engineReady && engineSnapshot?.preview?.ok
     ? results.map(p => {
         const award = engineSnapshot.preview?.ok
@@ -300,7 +307,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   const normalizeDubaiBonus = () => setBonusDraft(String(bonusAed))
   const onEnginePreviewChange = useMemo(() =>
     (evidence: {engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number}) =>
-      setKrabsSnapshot({ key: snapshotKey, ...evidence }),
+      setEngineSnapshot({ key: snapshotKey, ...evidence }),
     [snapshotKey])
   const dubaiBonusQualifies = (engineReady && engineSnapshot?.preview?.ok)
     ? engineSnapshot.preview.rate > 0
@@ -376,13 +383,6 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     results, calculatedData, loadStaffCenters(), CENTERS, extractEmployeeCode
   )
 
-  const activePreview=engineReady && engineSnapshot?.preview?.ok ? engineSnapshot.preview : null
-  const activePool=engineChoice==='legacy'?calculatedData?.totalPool:activePreview?.pool
-  const activeRemainder=engineChoice==='legacy'?calculatedData?.remainderFils:activePreview?.accountingRemainderFils
-  const activeBonusTotalFils = engineChoice === 'legacy'
-    ? (legacyBonusLedger ? Object.values(legacyBonusLedger).reduce((sum, award) => sum + Math.round(award.amount * 100), 0) : 0)
-    : (activePreview?.ok ? Math.round(activePreview.totalDubaiItBonus * 100) : 0)
-  const hasDubaiItBonus = activeBonusTotalFils > 0
   const currentSheets=JSON.stringify(getSheetsForView().map(s=>s.sheetName))===JSON.stringify(calculatedData?.sheets)
   const exportReady=!!calculatedData && currentSheets && calculatedData.p1Split===p1Split &&
     (!target.trim() || Number(target)===calculatedData.target) &&
@@ -719,7 +719,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             </p>
           )}
           {engineReady && <p role="status" style={{fontSize:13,color:'var(--text-secondary)',marginBottom:12}}>
-            Showing {engineChoice === 'scrooge' ? 'Scrooge' : 'Scrooge'} comparison payouts (including Dubai It bonus). PDF and XLSX use the selected engine. Total Pool and Accounting Remainder above reflect this engine; center metrics remain Legacy-based.
+            Showing Scrooge payouts (including Dubai It bonus). PDF and XLSX use the selected engine. Total Pool and Accounting Remainder above reflect this engine; center metrics remain Legacy-based.
           </p>}
           {engineChoice === 'legacy' && selectedSheet && !legacyBonusReady && (
             <p role="status" style={{fontSize:12,color:'var(--warning)',marginBottom:8}}>
@@ -727,7 +727,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             </p>
           )}
           {/* Table — frozen header, horizontal + vertical scroll */}
-          <div className="center-rank-summary" role="status">Showing {centerRanking.rows.length} of {sortedResults.length} ranked staff — {engineReady ? (engineChoice === 'scrooge' ? 'Scrooge comparison' : 'Scrooge comparison') : 'Legacy'} ranking. Rankings are recalculated for the selected payout view.</div>
+          <div className="center-rank-summary" role="status">Showing {centerRanking.rows.length} of {sortedResults.length} ranked staff — {engineReady ? 'Scrooge' : 'Legacy'} ranking. Rankings are recalculated for the selected payout view.</div>
           <div className="rank-table-scroll" style={{overflow:'auto',maxHeight:'520px',marginBottom:'24px'}}>
               <table style={{width:'100%',borderCollapse:'separate',borderSpacing:0,minWidth:'1650px'}}>
                 <thead>
