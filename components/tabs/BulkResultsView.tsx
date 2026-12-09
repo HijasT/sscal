@@ -341,7 +341,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     sales: 'Sales', totalIncentive: 'Total incentive', packages: 'Packages',
     clients: 'Converted Clients', workingDays: 'Days', avgPackagesPerDay: 'Packages/day',
     avgSalesPerDay: 'Sales/day', avgClientsPerDay: 'Clients/day',
-    maxKpiClients: 'Max KPI clients', contribution: 'Revenue share',
+    maxKpiClients: 'Max KPI converted clients', contribution: 'Revenue share',
     p1: 'P1', p2: 'P2',
   }
   const averageValue = divider ? (
@@ -741,8 +741,8 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                     <th style={thHl('workingDays',{fontSize:'11px'})} onClick={()=>handleSort('workingDays')}>Days{si('workingDays')}</th>
                     <th style={thHl('avgPackagesPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgPackagesPerDay')}>Pkg/Day{si('avgPackagesPerDay')}</th>
                     <th style={thHl('avgSalesPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgSalesPerDay')}>Sales/Day{si('avgSalesPerDay')}</th>
-                    <th style={thHl('avgClientsPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgClientsPerDay')}>Clients/Day{si('avgClientsPerDay')}</th>
-                    <th style={thHl('maxKpiClients',{fontSize:'11px'})} onClick={()=>handleSort('maxKpiClients')}>Max KPI Clients{si('maxKpiClients')}</th>
+                    <th style={thHl('avgClientsPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgClientsPerDay')}>Converted Clients/Day{si('avgClientsPerDay')}</th>
+                    <th style={thHl('maxKpiClients',{fontSize:'11px'})} onClick={()=>handleSort('maxKpiClients')}>Max KPI Converted Clients{si('maxKpiClients')}</th>
                     <th style={thHl('contribution')} onClick={()=>handleSort('contribution')}>Revenue Share %{si('contribution')}</th>
                     <th style={{...TH,cursor:'default'}} title={engineChoice === 'legacy' && isOctober2026 ? 'Full-price + discounted Dubai It packages' : 'Full-price Dubai It packages'}>Dubai It{engineChoice === 'legacy' && isOctober2026 ? ' (Full+Discounted)' : ''}</th>
                     <th style={thHl('p1')} onClick={()=>handleSort('p1')}>P1{si('p1')}</th>
