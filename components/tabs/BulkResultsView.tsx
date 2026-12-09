@@ -105,7 +105,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   const [engineChoice, setEngineChoice] = useState<IncentiveEngineChoice>('legacy')
   const [bonusDraft, setBonusDraft] = useState('500')
   const [bonusAed, setBonusAed] = useState(500)
-  const [engineSnapshot, setKrabsSnapshot] = useState<{ key: string; engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number } | null>(null)
+  const [engineSnapshot, setEngineSnapshot] = useState<{ key: string; engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number } | null>(null)
   useEffect(() => {
     const prefs = readEnginePreferences()
     setEngineChoice(prefs.engine)
@@ -332,7 +332,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   )
   const averageLabel: Partial<Record<SortCol, string>> = {
     sales: 'Sales', totalIncentive: 'Total incentive', packages: 'Packages',
-    clients: 'Clients', workingDays: 'Days', avgPackagesPerDay: 'Packages/day',
+    clients: 'Converted Clients', workingDays: 'Days', avgPackagesPerDay: 'Packages/day',
     avgSalesPerDay: 'Sales/day', avgClientsPerDay: 'Clients/day',
     maxKpiClients: 'Max KPI clients', contribution: 'Revenue share',
     p1: 'P1', p2: 'P2',
@@ -395,7 +395,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     return buildSelectedEngineReport({engine:engineChoice,results:ordered,data:calculatedData,
       legacyBonuses:legacyBonusLedger,preview:activePreview,counts:dubaiCounts,bonusAed})
   }
-  const handleExportXLSX=()=>{
+  const handleExportXLSX=async()=>{
     try {
       const report=getExportReport()
       const csv=
@@ -706,7 +706,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
           </p>
           {engineChoice !== 'legacy' && !engineReady && (
             <p role="status" style={{fontSize:13,color:'var(--warning)',marginBottom:12}}>
-              {engineChoice === 'scrooge' ? 'Scrooge' : 'Scrooge'} ranking unavailable for this period or pending Dubai It / eligibility verification.
+              {'Scrooge'} ranking unavailable for this period or pending Dubai It / eligibility verification.
               The Legacy ranking remains visible; no Scrooge figures are substituted.
             </p>
           )}
