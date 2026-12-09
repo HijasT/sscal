@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ExcelData } from '@/lib/excelTypes'
 import type { BulkCalculatedData, BulkResult } from '@/lib/bulkCalculation'
 import { inferJoinerEligibility } from '@/lib/joinerInference'
-import { previewMrKrabs, previewScrooge } from '@/lib/mrKrabsPreview'
+import { previewScrooge } from '@/lib/enginePreview'
 import type { IncentiveEngineChoice } from '@/lib/enginePreferences'
-import type { MrKrabsPreviewOutcome } from '@/lib/mrKrabsPreview'
+import type { EnginePreviewOutcome } from '@/lib/enginePreview'
 import { countDiscountedDubaiIt } from '@/lib/dubaiItDetection'
 import { formatCurrency, loadTiers } from '@/lib/utils'
 
@@ -16,7 +16,7 @@ interface Props {
   calculation: BulkCalculatedData
   selectedEngine: IncentiveEngineChoice
   bonusAed: number
-  onPreviewChange: (evidence: {engine: IncentiveEngineChoice; preview: MrKrabsPreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number}) => void
+  onPreviewChange: (evidence: {engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number}) => void
 }
 function cellKey(name: string, sheet: string, address: string) {
   return JSON.stringify([name, sheet, address])
@@ -103,8 +103,8 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
     setInputError('')
   }
   return (
-    <section className="card" aria-label="Mr. Krabs input verification" style={{marginBottom:'24px',padding:'18px'}}>
-      <h3 style={{fontWeight:700,marginBottom:8}}>Dubai It · Input Verification</h3>
+    <section className="card" aria-label="Scrooge input verification" style={{marginBottom:'24px',padding:'18px'}}>
+      <h3 style={{fontWeight:700,marginBottom:8}}>Dubai It · Scrooge Verification</h3>
       <p style={{fontSize:13,marginBottom:10}}>
         Dubai It verification: <strong>{pendingCells.length} unreviewed sales cells</strong>. Joining eligibility:
         <strong> {unconfirmedEligibility.length} unconfirmed staff</strong>.
@@ -151,7 +151,7 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
       </details>}
       {preview && !preview.ok && <p role="status" style={{fontSize:13,color:'var(--warning)'}}>{preview.error}</p>}
       {unconfirmedRoster.length > 0 && <p role="alert" style={{fontSize:12,color:'var(--warning)',marginTop:6}}>
-        Previous-month roster classification unavailable for {unconfirmedRoster.length} staff. Mr. Krabs calculations are blocked until the previous month is supplied.
+        Previous-month roster classification unavailable for {unconfirmedRoster.length} staff. Scrooge calculations are blocked until the previous month is supplied.
       </p>}
       {(!isVerified || !teamEligibleDaysVerified || unconfirmedRoster.length > 0) && <p style={{fontSize:12,color:'var(--warning)',marginTop:6}}>
         Selected engine ranking unavailable until uncertain sales cells, employee roster classifications and calendar eligibility are confirmed.
