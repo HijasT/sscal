@@ -38,7 +38,7 @@ jobs:
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1 pdfjs-dist@4.10.38
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Upload, calculation and CSV/PDF browser tests
+      - name: Upload, calculation and XLSX/PDF browser tests
         run: npm run test:e2e
       - name: Retain browser failures for diagnosis
         if: failure()

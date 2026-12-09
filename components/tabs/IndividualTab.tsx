@@ -99,7 +99,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
       <div className="form-group">
         <label htmlFor="individual-incentive-engine">Incentive Engine</label>
         <select id="individual-incentive-engine" value={engine} onChange={e=>changeEngine(e.target.value as IncentiveEngineChoice)}>
-          <option value="legacy">Legacy Engine</option><option value="mr-krabs">Mr. Krabs Engine</option><option value="scrooge">Scrooge Engine</option>
+          <option value="legacy">Legacy Engine</option><option value="scrooge">Scrooge Engine</option>
         </select>
       </div>
       <div className="form-grid">

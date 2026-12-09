@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [15.2.14]
+
+### Changed — two-engine calculator and XLSX reporting
+- Retired the experimental third engine; Legacy and Scrooge are the only selectable calculation engines.
+- Replaced bulk CSV download with an XLSX workbook containing Summary and Staff sheets, including the download date.
+- Added conditional Dubai IT bonus summary and table column; both are omitted when the earned bonus total is zero.
+- Renamed Clients to Converted Clients and wrapped long table headers.
+
+
+## [15.2.13]
+
+### Fixed — Scrooge new-joiner P2 entitlement
+- Scrooge now applies calendar-day pro-rata only to the equal P1 allocation. The withheld P1 amount is redistributed equally among eligible existing staff.
+- P2 remains the full revenue-weighted entitlement for every employee, including new joiners; Scrooge no longer pro-rates or redistributes P2.
+- Updated the individual estimate, Scrooge engine documentation and regression coverage. Legacy calculation policy remains unchanged.
+
 ## [13.3.0]
 
 ### Phase 3 — final strict TypeScript and architecture audit

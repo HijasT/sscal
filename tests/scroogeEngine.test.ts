@@ -4,9 +4,10 @@ import * as XLSX from 'xlsx'
 import { inspectDubaiItCell, countDiscountedDubaiIt, isOctober2026 } from '../lib/dubaiItDetection'
 import { parseExcelWorkbook } from '../lib/excelUtils'
 import { inferJoinerEligibility } from '../lib/joinerInference'
-import { previewMrKrabs, previewScrooge } from '../lib/mrKrabsPreview'
+import { previewScrooge } from '../lib/enginePreview'
 import { DEFAULT_TIERS } from '../lib/config'
 import { getTier, isObsoleteLegacyDefaultTiers } from '../lib/utils'
+import { calculateIndividualEngine } from '../lib/individualEngine'
 
 test('package-price additive parser counts only standalone 10000 sales', () => {
   const detected = inspectDubaiItCell({ f:'1000+10000+1695+10000', v:22695 }, 20, 'AJ21')
@@ -64,106 +65,17 @@ test('new joiner detection requires previous month and explicit first zero or sa
   assert.equal(inferJoinerEligibility(sheets[1],[sheets[1]])[1].status,'missing-previous-month')
 })
 
-test('Mr Krabs preview uses total sales for tier and P2, excludes full-price package revenue', () => {
-  const outcome = previewMrKrabs({period:'Nov 26',daysInMonth:30,teamTarget:100000,
-    bonusAed:500,staff:[
-      {name:'A',sales:70000,fullPriceDubaiItCount:2,eligibleCalendarDays:30,isExistingStaff:true},
-      {name:'B',sales:40000,fullPriceDubaiItCount:0,eligibleCalendarDays:15,isExistingStaff:false},
-    ]})
-  assert.equal(outcome.ok,true)
-  if (!outcome.ok) return
-  assert.equal(outcome.rate,3.5)
-  assert.equal(outcome.eligibleRevenue,90000)
-  assert.equal(outcome.pool,3150)
-  assert.equal(outcome.p1Pool,1575)
-  assert.equal(outcome.p2Pool,1575)
-  assert.equal(outcome.staff[0].dubaiItBonus,1000)
-  assert.ok(Math.abs(outcome.staff[0].p2BeforeProrata-1575 * 70000 / 110000) < 0.000001)
-  assert.equal(outcome.staff[1].p1AfterProrata,1575 / 2 / 2)
-  assert.equal(outcome.status,'comparison-only')
-  assert.ok(outcome.staff[0].redistributedP1 > 0)
-  assert.equal(outcome.staff[1].redistributedP1, 0)
-  assert.equal(outcome.staff[1].redistributedP2, 0)
-  assert.ok(outcome.staff[0].redistributedP2 > 0)
-  assert.equal(outcome.accountingRemainderFils,Math.round(outcome.pool*100)-outcome.staff.reduce((sum,p)=>sum+Math.round(p.p1*100)+Math.round(p.p2*100),0))
-  assert.equal(previewMrKrabs({period:'Oct 26',daysInMonth:31,teamTarget:100000,
-    bonusAed:500,staff:[{name:'A',sales:10000,fullPriceDubaiItCount:1,eligibleCalendarDays:31,isExistingStaff:true}]}).ok,false)
-})
-
-test('pro-rata redistribution is single pass and conserves 50/50 pool within rounding remainder', () => {
- const o=previewMrKrabs({period:'Nov 26',daysInMonth:30,teamTarget:100000,bonusAed:500,
- staff:[
- {name:'Full',sales:60000,fullPriceDubaiItCount:2,eligibleCalendarDays:30,isExistingStaff:true},
- {name:'Joiner',sales:30000,fullPriceDubaiItCount:1,eligibleCalendarDays:15,isExistingStaff:false},
- {name:'Zero eligible',sales:10000,fullPriceDubaiItCount:0,eligibleCalendarDays:0,isExistingStaff:true}
- ]})
- assert.equal(o.ok,true)
- if(!o.ok)return
- assert.equal(o.rate,3)
- assert.equal(o.eligibleRevenue,70000)
- assert.equal(o.pool,2100)
- assert.equal(o.staff[2].p1,0)
- assert.equal(o.staff[2].p2,0)
- assert.equal(o.staff[2].dubaiItBonus,0)
- assert.ok(o.staff[0].redistributedP1>0)
- assert.equal(o.staff[1].redistributedP1,0)
- assert.ok(o.staff[0].redistributedP2>0)
- assert.equal(o.staff[1].redistributedP2,0)
- assert.equal(o.accountingRemainderFils,210000-o.staff.reduce((sum,p)=>sum+Math.round(p.p1*100)+Math.round(p.p2*100),0))
- assert.equal(o.staff.reduce((sum,p)=>Math.round(sum+p.dubaiItBonus),0),1500)
-})
-test('below 80 percent achievement yields no team or Dubai It bonus',()=>{
- const o=previewMrKrabs({period:'Dec 26',daysInMonth:31,teamTarget:100000,bonusAed:500,staff:[
- {name:'A',sales:70000,fullPriceDubaiItCount:1,eligibleCalendarDays:31,isExistingStaff:true}
- ]})
- assert.equal(o.ok,true)
- if(!o.ok)return
- assert.equal(o.pool,0)
- assert.equal(o.staff[0].totalIncentive,0)
-})
-
-test('redistribution never pays new joiners even when they have eligible days and sales', () => {
- const out=previewMrKrabs({period:'Nov 26', daysInMonth:30, teamTarget:100000, bonusAed:500,staff:[
- {name:'Old A',sales:55000,fullPriceDubaiItCount:0,eligibleCalendarDays:30,isExistingStaff:true},
- {name:'Old B',sales:35000,fullPriceDubaiItCount:0,eligibleCalendarDays:30,isExistingStaff:true},
- {name:'New',sales:10000,fullPriceDubaiItCount:0,eligibleCalendarDays:15,isExistingStaff:false},
- ]})
- assert.equal(out.ok,true)
- if (!out.ok) return
- const [a,b,n]=out.staff
- assert.equal(n.redistributedP1,0)
- assert.equal(n.redistributedP2,0)
- assert.equal(a.redistributedP1,b.redistributedP1)
- assert.ok(a.redistributedP2>b.redistributedP2)
- assert.equal(n.p1,Math.round(n.p1AfterProrata*100)/100)
- assert.equal(n.p2,Math.round(n.p2AfterProrata*100)/100)
- assert.equal(out.accountingRemainderFils,Math.round(out.pool*100)-out.staff.reduce((sum,p)=>sum+Math.round(p.p1*100)+Math.round(p.p2*100),0))
-})
-test('with no old staff, deducted amounts remain with Accounting rather than returning to joiners',()=>{
- const out=previewMrKrabs({period:'Nov 26', daysInMonth:30,teamTarget:100000,bonusAed:500,staff:[
- {name:'New A',sales:55000,fullPriceDubaiItCount:0,eligibleCalendarDays:15,isExistingStaff:false},
- {name:'New B',sales:45000,fullPriceDubaiItCount:0,eligibleCalendarDays:15,isExistingStaff:false}
- ]})
- assert.equal(out.ok,true)
- if(!out.ok)return
- assert.ok(out.undistributedProrata>0)
- assert.equal(out.staff[0].redistributedP1,0)
- assert.equal(out.staff[1].redistributedP2,0)
- assert.ok(out.accountingRemainderFils>0)
-})
-
-test('Legacy and Krabs share all published tier boundaries',()=>{
+test('Legacy and Scrooge share all published tier boundaries',()=>{
  const cases:[number,number][]=[[79.99,0],[80,2],[89.99,2],[90,2.5],
  [99.99,2.5],[100,3],[109.99,3],[110,3.5],[150,3.5]]
  for(const [achievement,expectedRate] of cases){
-   const legacy=getTier(achievement,DEFAULT_TIERS).rate
-   const krabs=previewMrKrabs({period:'Nov 26',daysInMonth:30,
+   assert.equal(getTier(achievement,DEFAULT_TIERS).rate,expectedRate,`Legacy at ${achievement}%`)
+   const scrooge=previewScrooge({period:'Nov 26',daysInMonth:30,
      teamTarget:100000,bonusAed:500,tiers:DEFAULT_TIERS,staff:[
      {name:'Employee',sales:achievement*1000,fullPriceDubaiItCount:0,eligibleCalendarDays:30,isExistingStaff:true},
    ]})
-   assert.equal(legacy,expectedRate,`Legacy at ${achievement}%`)
-   assert.equal(krabs.ok,true)
-   if(krabs.ok)assert.equal(krabs.rate,expectedRate,`Krabs at ${achievement}%`)
+   assert.equal(scrooge.ok,true)
+   if(scrooge.ok)assert.equal(scrooge.rate,expectedRate,`Scrooge at ${achievement}%`)
  }
 })
 test('only the obsolete built-in 85/101/111 ladder is migrated',()=>{
@@ -175,28 +87,24 @@ test('only the obsolete built-in 85/101/111 ladder is migrated',()=>{
  assert.equal(isObsoleteLegacyDefaultTiers(DEFAULT_TIERS),false)
 })
 
-test('Scrooge excludes full-price Dubai It from each personal P2 basis, but Krabs uses gross revenue',()=>{
+test('Scrooge excludes full-price Dubai It from each personal P2 basis',()=>{
  const input={period:'Nov 26',daysInMonth:30,teamTarget:100000,bonusAed:500,
  staff:[
   {name:'A',sales:70000,fullPriceDubaiItCount:2,eligibleCalendarDays:30,isExistingStaff:true},
   {name:'B',sales:40000,fullPriceDubaiItCount:0,eligibleCalendarDays:30,isExistingStaff:true},
  ]}
- const krabs=previewMrKrabs(input), scrooge=previewScrooge(input)
- assert.equal(krabs.ok,true);assert.equal(scrooge.ok,true)
- if(!krabs.ok||!scrooge.ok)return
- assert.ok(Math.abs(krabs.achievement-110)<1e-9)
+ const scrooge=previewScrooge(input)
+ assert.equal(scrooge.ok,true)
+ if(!scrooge.ok)return
  assert.ok(Math.abs(scrooge.achievement-110)<1e-9)
  assert.equal(scrooge.rate,3.5)
  assert.equal(scrooge.eligibleRevenue,90000)
  assert.equal(scrooge.pool,3150)
  assert.equal(scrooge.p1Pool,1575)
- assert.equal(scrooge.staff[0].p1,krabs.staff[0].p1)
  assert.equal(scrooge.staff[0].p2,875) // 1575 * 50k / 90k
  assert.equal(scrooge.staff[1].p2,700) // 1575 * 40k / 90k
  assert.equal(scrooge.staff[0].dubaiItBonus,1000)
  assert.equal(scrooge.staff[0].totalIncentive,2662.50)
- assert.ok(krabs.staff[0].p2>scrooge.staff[0].p2)
- assert.ok(krabs.staff[1].p2<scrooge.staff[1].p2)
  assert.equal(scrooge.accountingRemainderFils,0)
 })
 test('Scrooge pro-rata redistribution uses only existing staff non-Dubai-It revenue',()=>{
@@ -214,10 +122,23 @@ test('Scrooge pro-rata redistribution uses only existing staff non-Dubai-It reve
  assert.equal(a.staff[2].redistributedP1,0)
  assert.equal(a.staff[2].redistributedP2,0)
  assert.equal(a.staff[0].redistributedP1,a.staff[1].redistributedP1)
- assert.ok(a.staff[1].redistributedP2>a.staff[0].redistributedP2)
+ assert.equal(a.staff[0].redistributedP2,0)
+ assert.equal(a.staff[1].redistributedP2,0)
+ assert.equal(a.staff[2].redistributedP2,0)
+ assert.equal(a.staff[0].p2,75) // 750 * 5k / 50k; no calendar pro-rata
+ assert.equal(a.staff[1].p2,525) // 750 * 35k / 50k; no redistribution
+ assert.equal(a.staff[2].p2,150) // 750 * 10k / 50k; full new-joiner revenue share
  assert.equal(a.staff[0].dubaiItBonus,2500)
  assert.equal(a.staff.reduce((n,p)=>n+p.p1+p.p2,0)+a.accountingRemainderFils/100,a.pool)
 })
+test('Scrooge individual estimate prorates P1 only and preserves full revenue-based P2 for a new joiner',()=>{
+ const result=calculateIndividualEngine({target:100000,sales:100000,mySales:10000,staff:3,split:50,
+   engine:'scrooge',teamDubaiIt:5,myDubaiIt:0,bonusAed:500,days:15,monthDays:30})
+ assert.equal(result.error,undefined)
+ assert.equal(result.myP1,125)
+ assert.equal(result.myP2,150)
+})
+
 test('Scrooge all-Dubai-It revenue has zero P1/P2 pool but still pays qualifying package bonus',()=>{
  const result=previewScrooge({period:'Dec 26',daysInMonth:31,teamTarget:10000,bonusAed:500,
  staff:[{name:'A',sales:10000,fullPriceDubaiItCount:1,eligibleCalendarDays:31,isExistingStaff:true}]})

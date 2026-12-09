@@ -28,7 +28,7 @@ All data is stored locally in your browser — no server, no database — and au
 
 ## Version history
 
-- **v15** — Mr. Krabs Engine comparison foundation: Dubai It formula inspection and manual verification, configurable per-package bonus, Legacy + Bonus comparisons, previous-month joiner inference, calendar-day pro-rata and old-staff-only P1/P2 redistribution; original Legacy payout and exports preserved. Mr. Krabs results are provisional, not authorized payroll.
+- **v15** — Dubai IT formula inspection and manual verification, configurable per-package bonus, previous-month joiner inference, calendar-day eligibility and Scrooge's P1-only pro-rata policy. Legacy remains the original payout engine; Scrooge adds the verified Dubai IT revenue exclusions and bonus rules.
 - **v14** — Production hardening with duplicate-roster and invalid-data safeguards, independently accounted rounding residual, audit CSV, performance smoke test, and protected CI/PR workflow.
 - **v13** — Golden XLSX and browser export regression tests; modular, strictly typed workbook and financial calculation architecture; explicit reporting-cutoff semantics. Legacy calculations unchanged.
 - **v12** — Deeper Sale Assistant package picker and coverage summaries, plus incentive accuracy, attendance, rounding, and accounting-remainder improvements.

@@ -2,7 +2,7 @@
 import { Fragment, useState, useEffect, useRef, useMemo } from 'react'
 import { extractEmployeeCode, type ExcelData } from '@/lib/excelUtils'
 import { calculateBulkReport, selectBulkSheets, type BulkResult, type BulkCalculatedData, type BulkViewMode } from '@/lib/bulkCalculation'
-import { buildSelectedEngineReport, compactReportCSV } from '@/lib/selectedEngineReport'
+import { buildSelectedEngineReport } from '@/lib/selectedEngineReport'
 import { nextBulkTierInfo, bulkCenterStats } from '@/lib/bulkPresentation'
 import { formatCurrency, loadTiers, loadStaffCenters } from '@/lib/utils'
 import { formattedPayout } from '@/lib/reportPayout'
@@ -17,7 +17,7 @@ import { averageDivider } from '@/lib/rankAverage'
 import { BulkInsightsBeta } from '@/components/tabs/BulkInsightsBeta'
 import { DubaiItComparisonPanel } from '@/components/tabs/DubaiItComparisonPanel'
 import { readEnginePreferences, writeEnginePreferences, type IncentiveEngineChoice } from '@/lib/enginePreferences'
-import type { MrKrabsPreviewOutcome } from '@/lib/mrKrabsPreview'
+import type { EnginePreviewOutcome } from '@/lib/enginePreview'
 import type { LegacyBonusLedger } from '@/lib/legacyBonus'
 import { isOctober2026 as isOctober2026Period } from '@/lib/dubaiItDetection'
 import { formatDubaiItCount } from '@/lib/dubaiItCountDisplay'
@@ -44,7 +44,10 @@ const TH: React.CSSProperties = {
   color: 'var(--text-primary)',
   cursor: 'pointer',
   userSelect: 'none',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'normal',
+  overflowWrap: 'anywhere',
+  lineHeight: 1.25,
+  verticalAlign: 'bottom',
   background: 'var(--bg-secondary)',
   borderBottom: '2px solid var(--border-color)',
   position: 'sticky',
@@ -102,7 +105,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   const [engineChoice, setEngineChoice] = useState<IncentiveEngineChoice>('legacy')
   const [bonusDraft, setBonusDraft] = useState('500')
   const [bonusAed, setBonusAed] = useState(500)
-  const [krabsSnapshot, setKrabsSnapshot] = useState<{ key: string; engine: IncentiveEngineChoice; preview: MrKrabsPreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number } | null>(null)
+  const [engineSnapshot, setEngineSnapshot] = useState<{ key: string; engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number } | null>(null)
   useEffect(() => {
     const prefs = readEnginePreferences()
     setEngineChoice(prefs.engine)
@@ -218,18 +221,18 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     setSortDir('desc')
   }
 
-  // Never present stale or unverified Mr. Krabs figures as ranked payouts.
+  // Never present stale or unverified Scrooge figures as ranked payouts.
   const selectedSheet = viewMode === 'monthly' ? getSheetsForView()[0] : undefined
   const snapshotKey = JSON.stringify([
     selectedSheet?.sheetName, calculatedData?.target, selectedSheet?.staff.map(p=>[p.name,p.dubaiItCells,p.firstExplicitWorkedDay]),
     results.map(p => [p.name, p.sales, p.totalIncentive]),
   ])
-  const krabsReady = engineChoice !== 'legacy' && !!selectedSheet &&
-    krabsSnapshot?.engine === engineChoice && krabsSnapshot.bonusAed === bonusAed &&
-    krabsSnapshot?.key === snapshotKey && krabsSnapshot.preview?.ok === true
-  const dubaiEvidenceReady = !!selectedSheet && krabsSnapshot?.key === snapshotKey
-  const dubaiCounts = dubaiEvidenceReady ? krabsSnapshot?.counts : undefined
-  const discountedCounts = dubaiEvidenceReady ? krabsSnapshot?.discountedCounts : undefined
+  const engineReady = engineChoice !== 'legacy' && !!selectedSheet &&
+    engineSnapshot?.engine === engineChoice && engineSnapshot.bonusAed === bonusAed &&
+    engineSnapshot?.key === snapshotKey && engineSnapshot.preview?.ok === true
+  const dubaiEvidenceReady = !!selectedSheet && engineSnapshot?.key === snapshotKey
+  const dubaiCounts = dubaiEvidenceReady ? engineSnapshot?.counts : undefined
+  const discountedCounts = dubaiEvidenceReady ? engineSnapshot?.discountedCounts : undefined
   const isOctober2026 = isOctober2026Period(selectedSheet?.sheetName)
   const dubaiBonusRate = bonusAed
   const legacyBonusReady = engineChoice === 'legacy' && !!selectedSheet && !!dubaiCounts &&
@@ -252,13 +255,20 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
         return [person.name,{count,discountedCount:discounted,amount:Math.round((fullBonus + discounted * 500) * 100) / 100}]
       }))
     : undefined
-  const displayResults: BulkResult[] = krabsReady && krabsSnapshot?.preview?.ok
+  const activePreview=engineReady && engineSnapshot?.preview?.ok ? engineSnapshot.preview : null
+  const activePool=engineChoice==='legacy'?calculatedData?.totalPool:activePreview?.pool
+  const activeRemainder=engineChoice==='legacy'?calculatedData?.remainderFils:activePreview?.accountingRemainderFils
+  const activeBonusTotalFils = engineChoice === 'legacy'
+    ? (legacyBonusLedger ? Object.values(legacyBonusLedger).reduce((sum, award) => sum + Math.round(award.amount * 100), 0) : 0)
+    : (activePreview?.ok ? Math.round(activePreview.totalDubaiItBonus * 100) : 0)
+  const hasDubaiItBonus = activeBonusTotalFils > 0
+  const displayResults: BulkResult[] = engineReady && engineSnapshot?.preview?.ok
     ? results.map(p => {
-        const award = krabsSnapshot.preview?.ok
-          ? krabsSnapshot.preview.staff.find(row => row.name === p.name)
+        const award = engineSnapshot.preview?.ok
+          ? engineSnapshot.preview.staff.find(row => row.name === p.name)
           : undefined
         return award ? { ...p, p1: award.p1, p2: award.p2, totalIncentive: award.totalIncentive,
-          contribution: engineChoice === 'scrooge' && krabsSnapshot.preview?.ok ? (krabsSnapshot.preview.eligibleRevenue > 0 ? (p.sales - (dubaiCounts?.[p.name] ?? 0)*10000)/krabsSnapshot.preview.eligibleRevenue*100 : 0) : p.contribution } : p
+          contribution: engineChoice === 'scrooge' && engineSnapshot.preview?.ok ? (engineSnapshot.preview.eligibleRevenue > 0 ? (p.sales - (dubaiCounts?.[p.name] ?? 0)*10000)/engineSnapshot.preview.eligibleRevenue*100 : 0) : p.contribution } : p
       })
     : legacyBonusLedger
       ? results.map(p => ({
@@ -295,12 +305,12 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     }
   }
   const normalizeDubaiBonus = () => setBonusDraft(String(bonusAed))
-  const onKrabsPreviewChange = useMemo(() =>
-    (evidence: {engine: IncentiveEngineChoice; preview: MrKrabsPreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number}) =>
-      setKrabsSnapshot({ key: snapshotKey, ...evidence }),
+  const onEnginePreviewChange = useMemo(() =>
+    (evidence: {engine: IncentiveEngineChoice; preview: EnginePreviewOutcome | null; counts: Record<string, number | null>; discountedCounts: Record<string, number | null>; bonusAed: number}) =>
+      setEngineSnapshot({ key: snapshotKey, ...evidence }),
     [snapshotKey])
-  const dubaiBonusQualifies = (krabsReady && krabsSnapshot?.preview?.ok)
-    ? krabsSnapshot.preview.rate > 0
+  const dubaiBonusQualifies = (engineReady && engineSnapshot?.preview?.ok)
+    ? engineSnapshot.preview.rate > 0
     : (calculatedData?.teamAchievement ?? 0) >= 80
   const sortedResults = useMemo(() => [...displayResults].sort((a, b) => {
     const av = a[sortColumn] ?? (sortColumn === 'name' ? '' : 0)
@@ -329,9 +339,9 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   )
   const averageLabel: Partial<Record<SortCol, string>> = {
     sales: 'Sales', totalIncentive: 'Total incentive', packages: 'Packages',
-    clients: 'Clients', workingDays: 'Days', avgPackagesPerDay: 'Packages/day',
+    clients: 'Converted Clients', workingDays: 'Days', avgPackagesPerDay: 'Packages/day',
     avgSalesPerDay: 'Sales/day', avgClientsPerDay: 'Clients/day',
-    maxKpiClients: 'Max KPI clients', contribution: 'Revenue share',
+    maxKpiClients: 'Max KPI converted clients', contribution: 'Revenue share',
     p1: 'P1', p2: 'P2',
   }
   const averageValue = divider ? (
@@ -343,7 +353,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   ) : ''
   const averageRow = divider && (
     <tr className="rank-average-divider">
-      <td colSpan={17}>
+      <td colSpan={hasDubaiItBonus ? 17 : 16}>
         <span>Average {averageLabel[sortColumn]}: <strong>{averageValue}</strong></span>
         <span className="rank-average-hint">
           {sortDir === 'desc' ? 'At or above average ↑  ·  Below average ↓' : 'Below average ↑  ·  At or above average ↓'}
@@ -373,14 +383,11 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     results, calculatedData, loadStaffCenters(), CENTERS, extractEmployeeCode
   )
 
-  const activePreview=krabsReady && krabsSnapshot?.preview?.ok ? krabsSnapshot.preview : null
-  const activePool=engineChoice==='legacy'?calculatedData?.totalPool:activePreview?.pool
-  const activeRemainder=engineChoice==='legacy'?calculatedData?.remainderFils:activePreview?.accountingRemainderFils
   const currentSheets=JSON.stringify(getSheetsForView().map(s=>s.sheetName))===JSON.stringify(calculatedData?.sheets)
   const exportReady=!!calculatedData && currentSheets && calculatedData.p1Split===p1Split &&
     (!target.trim() || Number(target)===calculatedData.target) &&
     calculatedData.excludedCount===excludedStaff.size && results.every(p=>!excludedStaff.has(p.name)) &&
-    (engineChoice==='legacy'?(!selectedSheet||legacyBonusReady):krabsReady)
+    (engineChoice==='legacy'?(!selectedSheet||legacyBonusReady):engineReady)
   const getExportReport=()=>{
     if(!exportReady||!calculatedData)throw new Error('Calculate and verify the selected engine first')
     const byName=new Map(results.map(p=>[p.name,p]))
@@ -388,18 +395,26 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     return buildSelectedEngineReport({engine:engineChoice,results:ordered,data:calculatedData,
       legacyBonuses:legacyBonusLedger,preview:activePreview,counts:dubaiCounts,bonusAed})
   }
-  const handleExportCSV=()=>{
+  const handleExportXLSX=async()=>{
     try {
       const report=getExportReport()
-      const csv=compactReportCSV(report)
-      const a=document.createElement('a')
-      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
-      a.href=url
-      a.download=report.filename+'.csv'
-      a.click()
-      setTimeout(()=>URL.revokeObjectURL(url),0)
+      const XLSX = await import('xlsx')
+      const summaryRows: (string | number)[][] = [
+        ['Team Incentives Report'], ['Period', report.period], [], ['Summary'], ...report.summary,
+      ]
+      const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
+      summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
+      summarySheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }]
+      const staffSheet = XLSX.utils.aoa_to_sheet([report.columns, ...report.rows])
+      staffSheet['!cols'] = report.columns.map((column, index) => ({ wch: index === 0 ? 30 : Math.max(14, Math.min(26, column.length + 3)) }))
+      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: report.rows.length, c: report.columns.length - 1 } }) }
+      staffSheet['!freeze'] = { xSplit: 1, ySplit: 1, topLeftCell: 'B2', activePane: 'bottomRight', state: 'frozen' }
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary')
+      XLSX.utils.book_append_sheet(workbook, staffSheet, 'Staff')
+      XLSX.writeFile(workbook, report.filename + '.xlsx')
     }catch(error){
-      notify({level:'error',title:'CSV export blocked',messages:[error instanceof Error?error.message:'Could not export report']})
+      notify({level:'error',title:'XLSX export blocked',messages:[error instanceof Error?error.message:'Could not export report']})
     }
   }
   const handleExportPDF=async()=>{
@@ -523,6 +538,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                 {activeRemainder==null?'Selected engine awaiting verification':activeRemainder>0?'Unallocated balance — within the incentive pool':'No rounding difference'}
               </div>
             </div>
+            {hasDubaiItBonus && <div className="stat-card"><div className="stat-label">Dubai IT Bonus Total</div><div className="stat-value" style={{fontSize:'18px'}}>AED {formatCurrency(activeBonusTotalFils / 100)}</div></div>}
             <div className="stat-card"><div className="stat-label">Active Staff</div><div className="stat-value">{calculatedData.staffCount}</div></div>
             <div className="stat-card"><div className="stat-label">Team Target</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.target)}</div></div>
             <div className="stat-card"><div className="stat-label">Team Sales</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.teamSales)}</div></div>
@@ -662,7 +678,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
               calculation={calculatedData}
               selectedEngine={engineChoice}
               bonusAed={bonusAed}
-              onPreviewChange={onKrabsPreviewChange}
+              onPreviewChange={onEnginePreviewChange}
             />
           )}
 
@@ -680,7 +696,6 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                 onBlur={e=>{e.currentTarget.style.borderColor='var(--border-color)'}}
                 onChange={e => switchEngine(e.target.value as IncentiveEngineChoice)}>
                 <option value="legacy">Legacy Engine</option>
-                <option value="mr-krabs">Mr. Krabs Engine</option>
                 <option value="scrooge">Scrooge Engine</option>
               </select>
             </div>
@@ -696,14 +711,14 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
           <p id="bulk-dubai-it-bonus-help" style={{fontSize:'12px',color:'var(--text-muted)',marginBottom:'12px'}}>
             Bonus updates automatically when a valid amount is entered.
           </p>
-          {engineChoice !== 'legacy' && !krabsReady && (
+          {engineChoice !== 'legacy' && !engineReady && (
             <p role="status" style={{fontSize:13,color:'var(--warning)',marginBottom:12}}>
-              {engineChoice === 'scrooge' ? 'Scrooge' : 'Mr. Krabs'} ranking unavailable for this period or pending Dubai It / eligibility verification.
-              The Legacy ranking remains visible; no Mr. Krabs figures are substituted.
+              {'Scrooge'} ranking unavailable for this period or pending Dubai It / eligibility verification.
+              The Legacy ranking remains visible; no Scrooge figures are substituted.
             </p>
           )}
-          {krabsReady && <p role="status" style={{fontSize:13,color:'var(--text-secondary)',marginBottom:12}}>
-            Showing {engineChoice === 'scrooge' ? 'Scrooge' : 'Mr. Krabs'} comparison payouts (including Dubai It bonus). PDF and CSV use the selected engine. Total Pool and Accounting Remainder above reflect this engine; center metrics remain Legacy-based.
+          {engineReady && <p role="status" style={{fontSize:13,color:'var(--text-secondary)',marginBottom:12}}>
+            Showing Scrooge payouts (including Dubai It bonus). PDF and XLSX use the selected engine. Total Pool and Accounting Remainder above reflect this engine; center metrics remain Legacy-based.
           </p>}
           {engineChoice === 'legacy' && selectedSheet && !legacyBonusReady && (
             <p role="status" style={{fontSize:12,color:'var(--warning)',marginBottom:8}}>
@@ -711,27 +726,27 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             </p>
           )}
           {/* Table — frozen header, horizontal + vertical scroll */}
-          <div className="center-rank-summary" role="status">Showing {centerRanking.rows.length} of {sortedResults.length} ranked staff — {krabsReady ? (engineChoice === 'scrooge' ? 'Scrooge comparison' : 'Mr. Krabs comparison') : 'Legacy'} ranking. Rankings are recalculated for the selected payout view.</div>
+          <div className="center-rank-summary" role="status">Showing {centerRanking.rows.length} of {sortedResults.length} ranked staff — {engineReady ? 'Scrooge' : 'Legacy'} ranking. Rankings are recalculated for the selected payout view.</div>
           <div className="rank-table-scroll" style={{overflow:'auto',maxHeight:'520px',marginBottom:'24px'}}>
               <table style={{width:'100%',borderCollapse:'separate',borderSpacing:0,minWidth:'1650px'}}>
                 <thead>
                   <tr>
                     <th className="rank-freeze-rank" style={{...TH,width:'70px',minWidth:'70px',maxWidth:'70px'}}>Rank</th>
                     <th className="rank-freeze-name" style={thHl('name',{width:'240px',minWidth:'240px',maxWidth:'240px'})} onClick={()=>handleSort('name')}>Name{si('name')}</th>
-                    <th style={thHl('totalIncentive')} onClick={()=>handleSort('totalIncentive')}>{krabsReady || legacyBonusReady ? 'Total incl. bonus' : 'Total'}{si('totalIncentive')}</th>
+                    <th style={thHl('totalIncentive')} onClick={()=>handleSort('totalIncentive')}>{engineReady || legacyBonusReady ? 'Total incl. bonus' : 'Total'}{si('totalIncentive')}</th>
                     <th style={thHl('packages')} onClick={()=>handleSort('packages')}>Packages{si('packages')}</th>
-                    <th style={thHl('clients')} onClick={()=>handleSort('clients')}>Clients{si('clients')}</th>
+                    <th style={thHl('clients')} onClick={()=>handleSort('clients')}>Converted Clients{si('clients')}</th>
                     <th style={thHl('sales')} onClick={()=>handleSort('sales')}>Sales{si('sales')}</th>
                     <th style={thHl('workingDays',{fontSize:'11px'})} onClick={()=>handleSort('workingDays')}>Days{si('workingDays')}</th>
                     <th style={thHl('avgPackagesPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgPackagesPerDay')}>Pkg/Day{si('avgPackagesPerDay')}</th>
                     <th style={thHl('avgSalesPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgSalesPerDay')}>Sales/Day{si('avgSalesPerDay')}</th>
-                    <th style={thHl('avgClientsPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgClientsPerDay')}>Clients/Day{si('avgClientsPerDay')}</th>
-                    <th style={thHl('maxKpiClients',{fontSize:'11px'})} onClick={()=>handleSort('maxKpiClients')}>Max KPI Clients{si('maxKpiClients')}</th>
+                    <th style={thHl('avgClientsPerDay',{fontSize:'11px'})} onClick={()=>handleSort('avgClientsPerDay')}>Converted Clients/Day{si('avgClientsPerDay')}</th>
+                    <th style={thHl('maxKpiClients',{fontSize:'11px'})} onClick={()=>handleSort('maxKpiClients')}>Max KPI Converted Clients{si('maxKpiClients')}</th>
                     <th style={thHl('contribution')} onClick={()=>handleSort('contribution')}>Revenue Share %{si('contribution')}</th>
                     <th style={{...TH,cursor:'default'}} title={engineChoice === 'legacy' && isOctober2026 ? 'Full-price + discounted Dubai It packages' : 'Full-price Dubai It packages'}>Dubai It{engineChoice === 'legacy' && isOctober2026 ? ' (Full+Discounted)' : ''}</th>
                     <th style={thHl('p1')} onClick={()=>handleSort('p1')}>P1{si('p1')}</th>
                     <th style={thHl('p2')} onClick={()=>handleSort('p2')}>P2{si('p2')}</th>
-                    <th style={{...TH,cursor:'default'}}>Dubai It Bonus</th>
+                    {hasDubaiItBonus && <th style={{...TH,cursor:'default'}}>Dubai It Bonus (AED)</th>}
                     <th style={{...TH,width:'46px',textAlign:'center',cursor:'default'}}>Excl.</th>
                   </tr>
                 </thead>
@@ -758,7 +773,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                         <td style={TD}>{!dubaiCounts ? '—' : formatDubaiItCount(dubaiCounts[person.name], discountedCounts?.[person.name], engineChoice === 'legacy' && isOctober2026)}</td>
                         <td style={tdHl('p1')}>AED {formattedPayout(person).p1}</td>
                         <td style={tdHl('p2')}>AED {formattedPayout(person).p2}</td>
-                        <td style={TD}>{!dubaiCounts ? '—' : dubaiCounts[person.name] == null ? 'Pending' : `AED ${formatCurrency(engineChoice === 'legacy' && isOctober2026 ? (dubaiBonusQualifies ? (dubaiCounts[person.name] ?? 0) * dubaiBonusRate : 0) + (discountedCounts?.[person.name] ?? 0) * 500 : dubaiBonusQualifies ? (dubaiCounts[person.name] ?? 0) * dubaiBonusRate : 0)}`}</td>
+                        {hasDubaiItBonus && <td style={TD}>{!dubaiCounts ? '—' : dubaiCounts[person.name] == null ? 'Pending' : `AED ${formatCurrency(engineChoice === 'legacy' && isOctober2026 ? (dubaiBonusQualifies ? (dubaiCounts[person.name] ?? 0) * dubaiBonusRate : 0) + (discountedCounts?.[person.name] ?? 0) * 500 : dubaiBonusQualifies ? (dubaiCounts[person.name] ?? 0) * dubaiBonusRate : 0)}`}</td>}
                         <td style={{...TD,textAlign:'center',padding:'10px 6px'}}>
                           <button
                             onClick={()=>toggleExclude(person.name)}
@@ -780,7 +795,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
 
           {/* Export */}
           <div style={{display:'flex',gap:'12px'}}>
-            <button className="btn btn-secondary" disabled={!exportReady} onClick={handleExportCSV}><><DownloadIcon />Download CSV</></button>
+            <button className="btn btn-secondary" disabled={!exportReady} onClick={handleExportXLSX}><><DownloadIcon />Download XLSX</></button>
 
             <button className="btn btn-secondary" disabled={!exportReady} onClick={handleExportPDF}><><DownloadIcon />Download PDF</></button>
           </div>

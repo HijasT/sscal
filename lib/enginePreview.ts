@@ -1,14 +1,12 @@
-/** Mr. Krabs policy scenario: November/December 2026 only.
- * Confirmed user model: 50/50 P1/P2, P2 uses gross team sales; apply calendar
- * eligibility then redistribute each withheld pool ONCE to existing staff only.
- * P1 redistribution weights are equal; P2 weights are gross sales shares.
- * Accounting retains signed rounding/undistributable residuals in fils.
- * Not a representation of management-approved payroll without separate signoff.
+/** Scrooge policy scenario: November/December 2026 only.
+ * P1 is calendar-day prorated with withheld P1 redistributed equally to existing staff.
+ * P2 is based on each employee's full eligible net revenue and is never prorated or redistributed.
+ * Dubai IT bonus is calculated separately after P1/P2.
  */
 import { toFils, boundedAwardFils } from './filsReconciliation'
 import { DEFAULT_TIERS, type Tier } from './config'
 
-export interface MrKrabsStaffInput {
+export interface EngineStaffInput {
   name: string
   sales: number
   fullPriceDubaiItCount: number
@@ -16,7 +14,7 @@ export interface MrKrabsStaffInput {
   /** True only when found in the immediately previous month's roster. */
   isExistingStaff: boolean
 }
-export interface MrKrabsStaffPreview {
+export interface EngineStaffPreview {
   name: string
   p1BeforeProrata: number
   p2BeforeProrata: number
@@ -30,37 +28,33 @@ export interface MrKrabsStaffPreview {
   dubaiItBonus: number
   totalIncentive: number
 }
-export type MrKrabsPreviewOutcome =
+export type EnginePreviewOutcome =
   | { ok: false; error: string }
   | { ok: true; achievement: number; rate: number; eligibleRevenue: number;
       pool: number; p1Pool: number; p2Pool: number; totalDubaiItBonus: number;
       totalProrataReduction: number; undistributedProrata: number;
       accountingRemainderFils: number; status: 'comparison-only';
-      staff: MrKrabsStaffPreview[] }
+      staff: EngineStaffPreview[] }
 
 export interface SharedPoolPreviewInput {
   teamTarget: number
-  staff: readonly MrKrabsStaffInput[]
+  staff: readonly EngineStaffInput[]
   daysInMonth: number
   bonusAed: number
   period: string
   tiers?: readonly Tier[]
 }
 
-/** Krabs: gross P2 weights. Scrooge: exclude full-price Dubai It from P2 weights. */
-export function previewMrKrabs(input: SharedPoolPreviewInput): MrKrabsPreviewOutcome {
-  return calculatePoolPreview(input, 'gross')
+/** Scrooge excludes full-price Dubai It from P2 weights. */
+export function previewScrooge(input: SharedPoolPreviewInput): EnginePreviewOutcome {
+  return calculatePoolPreview(input)
 }
 
-export function previewScrooge(input: SharedPoolPreviewInput): MrKrabsPreviewOutcome {
-  return calculatePoolPreview(input, 'net-of-dubai-it')
-}
-
-function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 'net-of-dubai-it'): MrKrabsPreviewOutcome {
+function calculatePoolPreview(input: SharedPoolPreviewInput): EnginePreviewOutcome {
   const { teamTarget, staff, daysInMonth, bonusAed, period } = input
   const month = period.trim().replace(/\s+/g, ' ')
   if (!/^(Nov|Dec) 26$/.test(month)) return {
-    ok: false, error: 'Mr. Krabs and Scrooge comparisons currently support November and December 2026 only.'
+    ok: false, error: 'Scrooge comparison currently supports November and December 2026 only.'
   }
   if (!staff.length || !Number.isFinite(teamTarget) || teamTarget <= 0 ||
       !Number.isInteger(daysInMonth) || daysInMonth !== (month === 'Nov 26' ? 30 : 31) ||
@@ -84,7 +78,7 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   }
   const teamSales = staff.reduce((sum, p) => sum + p.sales, 0)
   const achievement = teamSales / teamTarget * 100
-  // The exact same ladder is used by Legacy and Mr. Krabs.
+  // The exact same tier ladder is used by Legacy and Scrooge.
   const tiers = input.tiers ?? DEFAULT_TIERS
   const selectedTier = tiers.find(tier => achievement >= tier.min && achievement < tier.max)
   const rate = selectedTier?.rate ?? 0
@@ -102,24 +96,21 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   const p2PoolFils = poolFils - p1PoolFils
   const p1Pool = p1PoolFils / 100
   const p2Pool = p2PoolFils / 100
-  // P2 uses gross revenue in Krabs and non-Dubai-It revenue in Scrooge.
-  // Both retain gross sales for achievement; the pool excludes full-price Dubai It.
-  const p2Sales = (person: MrKrabsStaffInput) => p2Basis === 'gross'
-    ? person.sales : person.sales - person.fullPriceDubaiItCount * 10000
-  const p2Denominator = p2Basis === 'gross' ? teamSales : eligibleRevenue
-  // One redistribution pass: calculate withheld P1 and P2 from original
-  // allocations, then distribute that fixed amount with original weight
-  // types only to eligible (>0 days) employees. No recursion.
+  // Gross sales determine achievement; the shared pool and P2 weights exclude full-price Dubai It.
+  const p2Sales = (person: EngineStaffInput) => person.sales - person.fullPriceDubaiItCount * 10000
+  const p2Denominator = eligibleRevenue
+  // Scrooge prorates P1 only: P2 is earned from actual eligible revenue
+  // and is never reduced or redistributed by tenure.
   const preliminary = staff.map(person => {
     const p1BeforeProrata = p1Pool / staff.length
     const p2BeforeProrata = p2Denominator ? p2Pool * p2Sales(person) / p2Denominator : 0
     const factor = person.eligibleCalendarDays / daysInMonth
     const p1AfterProrata = p1BeforeProrata * factor
-    const p2AfterProrata = p2BeforeProrata * factor
+    const p2AfterProrata = p2BeforeProrata
     return { ...person, p1BeforeProrata, p2BeforeProrata, p1AfterProrata, p2AfterProrata }
   })
   const withheldP1 = preliminary.reduce((sum, p) => sum + p.p1BeforeProrata - p.p1AfterProrata, 0)
-  const withheldP2 = preliminary.reduce((sum, p) => sum + p.p2BeforeProrata - p.p2AfterProrata, 0)
+  const withheldP2 = 0
   // Old staff must appear in the previous calendar-month roster. New joiners
   // retain only their pro-rated shares; they NEVER receive redistribution.
   const recipients = preliminary.filter(p => p.isExistingStaff && p.eligibleCalendarDays > 0)
@@ -127,7 +118,7 @@ function calculatePoolPreview(input: SharedPoolPreviewInput, p2Basis: 'gross' | 
   const unrounded = preliminary.map(p => {
     const eligible = p.isExistingStaff && p.eligibleCalendarDays > 0
     const redistributedP1 = eligible && recipients.length > 0 ? withheldP1 / recipients.length : 0
-    const redistributedP2 = eligible && recipientSales > 0 ? withheldP2 * p2Sales(p) / recipientSales : 0
+    const redistributedP2 = 0
     const p1 = p.p1AfterProrata + redistributedP1
     const p2 = p.p2AfterProrata + redistributedP2
     const dubaiItBonus = rate > 0 ? toFils(p.fullPriceDubaiItCount * bonusAed) / 100 : 0

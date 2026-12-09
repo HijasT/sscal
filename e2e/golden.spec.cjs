@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { readFileSync } = require('node:fs')
+const XLSX = require('xlsx')
 const { createGoldenXlsxBuffer } = require('../tests/fixtures/goldenWorkbook.cjs')
 // Current shared four-tier policy: 100% achievement => 3% pool. The
 // pre-v15.1 historical golden remains independently tested in Node tests.
@@ -32,26 +33,30 @@ async function uploadGolden(page, { dismissWarning = true } = {}) {
   return remainder
 }
 
-test('upload XLSX and export exact golden CSV and PDF accounting totals', async ({page})=>{
+test('upload XLSX and export exact golden XLSX and PDF accounting totals', async ({page})=>{
   const remainder=await uploadGolden(page)
   await expect(remainder).toContainText('AED 0.00')
 
-  const downloadCSV=page.waitForEvent('download')
-  await page.getByRole('button',{name:'Download CSV'}).click()
-  const csvDownload=await downloadCSV
-  expect(csvDownload.suggestedFilename()).toBe('Nov 2026.csv')
-  const csv=readFileSync(await csvDownload.path(),'utf8')
-  expect(csv).toContain('"Engine","Legacy Engine"')
-  expect(csv).toContain('"Team Achievement","100.00%"')
-  expect(csv).toContain('"Total Pool (AED)","3.00"')
-  expect(csv).not.toContain('Pkg/Day')
-  expect(csv).toContain('"Accounting Remainder (AED)","0.00"')
-  expect(csv).toContain('"Cora AE03-101"')
+  const downloadXLSX=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Download XLSX'}).click()
+  const xlsxDownload=await downloadXLSX
+  expect(xlsxDownload.suggestedFilename()).toBe('Nov 2026.xlsx')
+  const workbook=XLSX.readFile(await xlsxDownload.path())
+  const summary=XLSX.utils.sheet_to_json(workbook.Sheets.Summary,{header:1})
+  const staffRows=XLSX.utils.sheet_to_json(workbook.Sheets.Staff,{header:1})
+  expect(summary).toContainEqual(['Engine','Legacy Engine'])
+  expect(summary).toContainEqual(['Team Achievement','100.00%'])
+  expect(summary).toContainEqual(['Total Pool (AED)','3.00'])
+  expect(summary.some(row=>row[0]==='Downloaded'&&String(row[1]).length>0)).toBe(true)
+  expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
+  expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
+  expect(staffRows.some(row=>row[0]==='Cora AE03-101')).toBe(true)
   for(const person of currentStaff) {
-    const line=csv.split('\n').find(row=>row.includes('"' + person.name + '"'))
-    expect(line).toBeTruthy()
-    expect(line.split(',').slice(-4)).toEqual(['0',person.p1.toFixed(2),person.p2.toFixed(2),'0.00'])
-    expect(line.split(',')[1]).toBe(person.total.toFixed(2))
+    const row=staffRows.find(item=>item[0]===person.name)
+    expect(row).toBeTruthy()
+    expect(Number(row[7]).toFixed(2)).toBe(person.p1.toFixed(2))
+    expect(Number(row[8]).toFixed(2)).toBe(person.p2.toFixed(2))
+    expect(Number(row[1]).toFixed(2)).toBe(person.total.toFixed(2))
   }
 
   const downloadPDF=page.waitForEvent('download')
@@ -90,7 +95,7 @@ test('trailing blank-day warning is visible, actionable and dismissible', async 
   await expect(warning).toContainText('set a reporting cutoff and re-upload')
   await warning.getByRole('button', { name: 'Got it' }).click()
   await expect(warning).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Download XLSX' })).toBeEnabled()
 })
 
 test('Individual mode preserves independently rounded personal awards',async ({page})=>{
@@ -109,12 +114,17 @@ test('Individual mode preserves independently rounded personal awards',async ({p
 
 test('compact download excludes extra audit columns', async ({page}) => {
   await uploadGolden(page)
-  await expect(page.getByRole('button',{name:'Download Audit CSV'})).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Download Audit XLSX'})).toHaveCount(0)
   const pending=page.waitForEvent('download')
-  await page.getByRole('button',{name:'Download CSV'}).click()
-  const csv=readFileSync(await (await pending).path(),'utf8')
-  expect(csv).toContain('Name,Total Incentive (AED),Packages,Clients,Sales (AED),Revenue Share %,Dubai It,P1 (AED),P2 (AED),Dubai It Bonus (AED)')
-  expect(csv).toContain('"Accounting Remainder (AED)","0.00"')
+  await page.getByRole('button',{name:'Download XLSX'}).click()
+  const downloaded=await pending
+  const workbook=XLSX.readFile(await downloaded.path())
+  const staffRows=XLSX.utils.sheet_to_json(workbook.Sheets.Staff,{header:1})
+  const summary=XLSX.utils.sheet_to_json(workbook.Sheets.Summary,{header:1})
+  expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
+  expect(staffRows[0]).not.toContain('Dubai IT Bonus (AED)')
+  expect(summary.some(row=>row[0]==='Dubai IT Bonus Total (AED)')).toBe(false)
+  expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
 })
 
 test('Dubai It bonus control is beside engine selector, persists and is removed from Settings',async ({page})=>{

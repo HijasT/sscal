@@ -47,7 +47,7 @@ export async function exportBulkToPDF(calculatedData: BulkCalculatedData, result
     ...accountingExportRows(calculatedData).map(([label, value]) =>
       [label, label.includes('(AED)') ? `AED ${value}` : value]
     ),
-    ...(bonusSummary ? [
+    ...(bonusSummary && bonusSummary.totalBonusFils > 0 ? [
       ['Dubai It Bonus Total (AED)', 'AED ' + formatCurrency(bonusSummary.totalBonusFils / 100)],
       ['Grand Total Incl. Bonus (AED)', 'AED ' + formatCurrency(bonusSummary.grandTotalFils / 100)],
     ] : []),
@@ -93,12 +93,12 @@ export async function exportBulkToPDF(calculatedData: BulkCalculatedData, result
     `${person.contribution.toFixed(2)}%`,
     pay.p1,
     pay.p2,
-    ...(bonusSummary ? [bonusSummary.byEmployee.get(person.name)?.count ?? 0,formatCurrency((bonusSummary.byEmployee.get(person.name)?.amountFils ?? 0)/100)] : []),
+    ...(bonusSummary && bonusSummary.totalBonusFils > 0 ? [bonusSummary.byEmployee.get(person.name)?.count ?? 0,formatCurrency((bonusSummary.byEmployee.get(person.name)?.amountFils ?? 0)/100)] : []),
   ] })
 
   autoTable(doc, {
     startY: finalY + 3,
-    head: [['Rank', 'Name', 'Total (AED)', 'Packages', 'Clients', 'Sales (AED)', 'Days', 'Pkg/Day', 'Sales/Day', 'Clients/Day', 'Max KPI Clients', '% Share', 'P1 (AED)', 'P2 (AED)', ...(bonusSummary ? ['Dubai It','Dubai It Bonus (AED)'] : [])]],
+    head: [['Rank', 'Name', 'Total (AED)', 'Packages', 'Converted Clients', 'Sales (AED)', 'Days', 'Pkg/Day', 'Sales/Day', 'Converted Clients/Day', 'Max KPI Converted Clients', '% Share', 'P1 (AED)', 'P2 (AED)', ...(bonusSummary && bonusSummary.totalBonusFils > 0 ? ['Dubai It','Dubai It Bonus (AED)'] : [])]],
     body: tableData,
     theme: 'grid',
     headStyles: { fillColor: [53, 80, 122] as [number, number, number], textColor: [255, 255, 255] as [number, number, number], fontSize: 9 },
@@ -135,10 +135,10 @@ function getViewTitle(viewMode: string, firstSheet: string): string {
   return titles[viewMode] || viewMode
 }
 
-/** Compact selected-engine PDF; the same validated rows are used by CSV. */
+/** Compact selected-engine PDF; the same validated rows are used by XLSX. */
 export async function exportSelectedEnginePDF(report: import('./selectedEngineReport').CompactReport) {
-  const [{jsPDF},{default:autoTable},{REPORT_COLUMNS}]=await Promise.all([
-    import('jspdf'),import('jspdf-autotable'),import('./selectedEngineReport')
+  const [{jsPDF},{default:autoTable}]=await Promise.all([
+    import('jspdf'),import('jspdf-autotable')
   ])
   const doc=new jsPDF({orientation:'landscape'})
   doc.setFontSize(18)
@@ -154,7 +154,7 @@ export async function exportSelectedEnginePDF(report: import('./selectedEngineRe
     columnStyles:{0:{fontStyle:'bold',cellWidth:125},1:{fontStyle:'bold',textColor:[53,80,122]}},
     margin:{bottom:15}})
   const tableY=(doc as typeof doc & {lastAutoTable?:{finalY:number}}).lastAutoTable?.finalY??summaryY+88
-  autoTable(doc,{startY:tableY+7,head:[REPORT_COLUMNS],body:report.rows,theme:'grid',
+  autoTable(doc,{startY:tableY+7,head:[report.columns],body:report.rows,theme:'grid',
     styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[53,80,122]},
     columnStyles:{0:{cellWidth:46,fontStyle:'bold'},1:{fontStyle:'bold'}},margin:{bottom:15}})
   doc.save(report.filename+'.pdf')
