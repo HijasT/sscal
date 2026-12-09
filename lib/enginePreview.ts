@@ -45,8 +45,8 @@ export interface SharedPoolPreviewInput {
   tiers?: readonly Tier[]
 }
 
-/** Krabs: gross P2 weights. Scrooge: exclude full-price Dubai It from P2 weights. */
-export function export function previewScrooge(input: SharedPoolPreviewInput): EnginePreviewOutcome {
+/** Scrooge excludes full-price Dubai It from P2 weights. */
+export function previewScrooge(input: SharedPoolPreviewInput): EnginePreviewOutcome {
   return calculatePoolPreview(input)
 }
 
@@ -54,7 +54,7 @@ function calculatePoolPreview(input: SharedPoolPreviewInput): EnginePreviewOutco
   const { teamTarget, staff, daysInMonth, bonusAed, period } = input
   const month = period.trim().replace(/\s+/g, ' ')
   if (!/^(Nov|Dec) 26$/.test(month)) return {
-    ok: false, error: 'Scrooge comparisons currently support November and December 2026 only.'
+    ok: false, error: 'Scrooge comparison currently supports November and December 2026 only.'
   }
   if (!staff.length || !Number.isFinite(teamTarget) || teamTarget <= 0 ||
       !Number.isInteger(daysInMonth) || daysInMonth !== (month === 'Nov 26' ? 30 : 31) ||
@@ -78,7 +78,7 @@ function calculatePoolPreview(input: SharedPoolPreviewInput): EnginePreviewOutco
   }
   const teamSales = staff.reduce((sum, p) => sum + p.sales, 0)
   const achievement = teamSales / teamTarget * 100
-  // The exact same ladder is used by Legacy and Mr. Krabs.
+  // The exact same tier ladder is used by Legacy and Scrooge.
   const tiers = input.tiers ?? DEFAULT_TIERS
   const selectedTier = tiers.find(tier => achievement >= tier.min && achievement < tier.max)
   const rate = selectedTier?.rate ?? 0
