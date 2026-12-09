@@ -15,7 +15,7 @@
  */
 
 /** Displayed in the header, About tab, and page title. */
-export const APP_VERSION = '15.2.12'
+export const APP_VERSION = '15.2.14'
 
 export interface Tier {
   id: string
