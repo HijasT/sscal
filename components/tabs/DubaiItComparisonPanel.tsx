@@ -57,7 +57,7 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
   const unconfirmedRoster = relevant.filter(p => !p.inference || (p.inference.status !== 'existing' && p.inference.status !== 'potential-new-joiner'))
   const isVerified = pendingCells.length === 0
   const teamEligibleDaysVerified = unconfirmedEligibility.length === 0
-  const preview = isVerified && teamEligibleDaysVerified && unconfirmedRoster.length === 0 ? (selectedEngine === 'scrooge' ? previewScrooge : previewMrKrabs)({
+  const preview = isVerified && teamEligibleDaysVerified && unconfirmedRoster.length === 0 ? previewScrooge({
     teamTarget: calculation.target,
     period: sheet.sheetName,
     daysInMonth: joiners[0]?.daysInMonth ?? 0,
