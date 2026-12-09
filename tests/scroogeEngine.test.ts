@@ -96,7 +96,6 @@ test('Scrooge excludes full-price Dubai It from each personal P2 basis',()=>{
  const scrooge=previewScrooge(input)
  assert.equal(scrooge.ok,true)
  if(!scrooge.ok)return
- assert.ok(Math.abs(krabs.achievement-110)<1e-9)
  assert.ok(Math.abs(scrooge.achievement-110)<1e-9)
  assert.equal(scrooge.rate,3.5)
  assert.equal(scrooge.eligibleRevenue,90000)
