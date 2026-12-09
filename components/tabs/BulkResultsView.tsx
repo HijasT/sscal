@@ -400,7 +400,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       const report=getExportReport()
       const XLSX = await import('xlsx')
       const summaryRows: (string | number)[][] = [
-        ['Team Incentives Report'], ['Period', report.period], ['Downloaded', report.downloadedAt], [], ['Summary'], ...report.summary,
+        ['Team Incentives Report'], ['Period', report.period], [], ['Summary'], ...report.summary,
       ]
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
       summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
