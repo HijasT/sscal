@@ -398,13 +398,21 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   const handleExportXLSX=async()=>{
     try {
       const report=getExportReport()
-      const csv=
-      const a=document.createElement('a')
-      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
-      a.href=url
-      a.download=report.filename+'.csv'
-      a.click()
-      setTimeout(()=>URL.revokeObjectURL(url),0)
+      const XLSX = await import('xlsx')
+      const summaryRows: (string | number)[][] = [
+        ['Team Incentives Report'], ['Period', report.period], ['Downloaded', report.downloadedAt], [], ['Summary'], ...report.summary,
+      ]
+      const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
+      summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
+      summarySheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }]
+      const staffSheet = XLSX.utils.aoa_to_sheet([report.columns, ...report.rows])
+      staffSheet['!cols'] = report.columns.map((column, index) => ({ wch: index === 0 ? 30 : Math.max(14, Math.min(26, column.length + 3)) }))
+      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: report.rows.length, c: report.columns.length - 1 } }) }
+      staffSheet['!freeze'] = { xSplit: 1, ySplit: 1, topLeftCell: 'B2', activePane: 'bottomRight', state: 'frozen' }
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary')
+      XLSX.utils.book_append_sheet(workbook, staffSheet, 'Staff')
+      XLSX.writeFile(workbook, report.filename + '.xlsx')
     }catch(error){
       notify({level:'error',title:'XLSX export blocked',messages:[error instanceof Error?error.message:'Could not export report']})
     }
