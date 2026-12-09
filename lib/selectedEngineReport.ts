@@ -125,7 +125,7 @@ export function buildSelectedEngineReport(input: {
 export function reportPeriodFilename(sheets: readonly string[]): string {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   const periods = sheets.map(sheet => {
-    const match = sheet.trim().match(/^([A-Za-z]{3})\\s*(\\d{2}|\\d{4})$/)
+    const match = sheet.trim().match(/^([A-Za-z]{3})\s*(\d{2}|\d{4})$/)
     if (!match) return { label: sheet.trim().replace(/[^a-zA-Z0-9 _-]/g, '-'), order: Infinity }
     const month = months.findIndex(m => m.toLowerCase() === match[1].toLowerCase())
     if (month < 0) return { label: sheet.trim().replace(/[^a-zA-Z0-9 _-]/g, '-'), order: Infinity }
