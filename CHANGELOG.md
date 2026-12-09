@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 ## [15.2.14]
 
 ### Changed — two-engine calculator and XLSX reporting
-- Retired the Mr. Krabs engine; Legacy and Scrooge are the only selectable calculation engines.
+- Retired the experimental third engine; Legacy and Scrooge are the only selectable calculation engines.
 - Replaced bulk CSV download with an XLSX workbook containing Summary and Staff sheets, including the download date.
 - Added conditional Dubai IT bonus summary and table column; both are omitted when the earned bonus total is zero.
 - Renamed Clients to Converted Clients and wrapped long table headers.
