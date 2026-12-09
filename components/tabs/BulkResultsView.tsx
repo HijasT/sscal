@@ -697,7 +697,6 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
                 onChange={e => switchEngine(e.target.value as IncentiveEngineChoice)}>
                 <option value="legacy">Legacy Engine</option>
                 <option value="scrooge">Scrooge Engine</option>
-                <option value="scrooge">Scrooge Engine</option>
               </select>
             </div>
             <div className="form-group" style={{marginBottom:0,minWidth:0}}>
