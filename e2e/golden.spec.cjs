@@ -95,7 +95,7 @@ test('trailing blank-day warning is visible, actionable and dismissible', async 
   await expect(warning).toContainText('set a reporting cutoff and re-upload')
   await warning.getByRole('button', { name: 'Got it' }).click()
   await expect(warning).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Download XLSX' })).toBeEnabled()
 })
 
 test('Individual mode preserves independently rounded personal awards',async ({page})=>{
