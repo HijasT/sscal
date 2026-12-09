@@ -16,7 +16,7 @@ All notable changes to this project are documented in this file.
 ### Fixed — Scrooge new-joiner P2 entitlement
 - Scrooge now applies calendar-day pro-rata only to the equal P1 allocation. The withheld P1 amount is redistributed equally among eligible existing staff.
 - P2 remains the full revenue-weighted entitlement for every employee, including new joiners; Scrooge no longer pro-rates or redistributes P2.
-- Updated the individual estimate, Scrooge engine documentation and regression coverage. Mr. Krabs and Legacy calculation policies remain unchanged.
+- Updated the individual estimate, Scrooge engine documentation and regression coverage. Legacy calculation policy remains unchanged.
 
 ## [13.3.0]
 
