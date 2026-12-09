@@ -118,7 +118,7 @@ export function buildSelectedEngineReport(input: {
   ]
   const columns = hasBonus ? [...REPORT_COLUMNS_BASE, 'Dubai IT Bonus (AED)'] : [...REPORT_COLUMNS_BASE]
   return {
-    engine, period: data.sheets.join(' | '), downloadedAt, columns, summary, rows,
+    engine, period: reportPeriodFilename(data.sheets), downloadedAt, columns, summary, rows,
     remainderFils, poolFils: toFils(pool), filename: reportPeriodFilename(data.sheets), bonusTotalFils,
   }
 }
