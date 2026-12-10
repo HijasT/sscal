@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [15.2.16]
+
+### Changed — PDF incentive report layout
+- Put the download timestamp at the top-right of the PDF summary page.
+- Separated the summary and staff incentive table onto distinct PDF pages.
+- Reordered the summary and clarified the team achievement, tier, Dubai IT deduction, incentive pool, pool split, incentive paid and accounting remainder labels.
+- Retained the verified non-discounted Dubai IT package count and Dubai IT bonus total in the summary.
+
 ## [15.2.15]
 
 ### Added
