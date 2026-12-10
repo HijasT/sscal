@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [15.2.17]
+
+### Added
+- Display the complete downloaded-report summary as on-screen stats cards, using the same verified summary data as PDF and XLSX exports.
+
+
 ## [15.2.16]
 
 ### Fixed
