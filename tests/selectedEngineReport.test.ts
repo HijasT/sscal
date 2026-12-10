@@ -54,7 +54,7 @@ test('zero earned Dubai IT bonus hides its summary detail and staff column',()=>
  assert.equal(report.summary.some(([label])=>label==='Total Dubai IT Bonus (AED)'),true)
  assert.equal(Object.fromEntries(report.summary)['Total Dubai IT Bonus (AED)'],'0.00')
  assert.equal(Object.fromEntries(report.summary)['Sales After Dubai IT Deduction (AED)'],'90000.00')
- assert.equal(Object.fromEntries(report.summary)['Incentive Pool (AED)'],report.poolFils/100+' .00'.replace(' ',''))
+ assert.equal(Object.fromEntries(report.summary)['Incentive Pool (AED)'],(report.poolFils/100).toFixed(2))
  assert.equal(Object.fromEntries(report.summary)['Non-Discounted Dubai IT Count'],'1')
  assert.equal(report.summary[0][1],'Scrooge Engine')
 })
