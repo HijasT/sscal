@@ -26,6 +26,7 @@ test('Legacy and Scrooge reports reconcile and include only earned Dubai IT bonu
   const summary=Object.fromEntries(report.summary)
   assert.equal(summary['Total Pool (AED)'],engine==='legacy'?'3850.00':'3150.00')
   assert.equal(summary['Team Sales (AED)'],'110000.00')
+  assert.equal(summary['Non-Discounted Dubai IT Count'],'2')
   assert.equal(summary['Accounting Remainder (AED)'],(report.remainderFils/100).toFixed(2))
   assert.match(String(summary.Engine),engine==='scrooge'?/Scrooge Engine \(AED 500\.00 Dubai IT bonus\/package\)/:/Legacy Engine/)
   assert.equal(summary['Dubai IT Bonus Total (AED)'],'1000.00')
@@ -45,6 +46,7 @@ test('zero earned Dubai IT bonus hides its summary detail and staff column',()=>
  assert.deepEqual(report.columns,REPORT_COLUMNS_BASE)
  assert.equal(report.rows[0].length,REPORT_COLUMNS_BASE.length)
  assert.equal(report.summary.some(([label])=>label==='Dubai IT Bonus Total (AED)'),false)
+ assert.equal(Object.fromEntries(report.summary)['Non-Discounted Dubai IT Count'],'1')
  assert.equal(report.summary[0][1],'Scrooge Engine')
 })
 test('bounded rounding keeps every budget intact',()=>{
