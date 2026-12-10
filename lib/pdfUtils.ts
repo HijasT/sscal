@@ -141,21 +141,34 @@ export async function exportSelectedEnginePDF(report: import('./selectedEngineRe
     import('jspdf'),import('jspdf-autotable')
   ])
   const doc=new jsPDF({orientation:'landscape'})
+  const pageWidth=doc.internal.pageSize.getWidth()
+
+  // Page 1 is a dedicated summary page. Keep the generated timestamp in the
+  // upper-right corner, separate from the financial summary rows.
   doc.setFontSize(18)
-  doc.text('Team Incentives Report',14,17)
-  doc.setFontSize(11)
-  const periodLines=doc.splitTextToSize(report.period,269)
-  doc.text(periodLines,14,25)
-  const summaryY=28+periodLines.length*4
-  doc.setFontSize(13)
-  doc.text('Summary',14,summaryY)
-  autoTable(doc,{startY:summaryY+3,body:report.summary,theme:'plain',
-    styles:{fontSize:10,cellPadding:1.6},
-    columnStyles:{0:{fontStyle:'bold',cellWidth:125},1:{fontStyle:'bold',textColor:[53,80,122]}},
-    margin:{bottom:15}})
-  const tableY=(doc as typeof doc & {lastAutoTable?:{finalY:number}}).lastAutoTable?.finalY??summaryY+88
-  autoTable(doc,{startY:tableY+7,head:[report.columns],body:report.rows,theme:'grid',
-    styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[53,80,122]},
-    columnStyles:{0:{cellWidth:46,fontStyle:'bold'},1:{fontStyle:'bold'}},margin:{bottom:15}})
+  doc.setTextColor(53,80,122)
+  doc.text('Team Incentive Report',14,20)
+  doc.setFontSize(10)
+  doc.setTextColor(110,110,110)
+  doc.text('Downloaded: '+report.downloadedAt,pageWidth-14,12,{align:'right'})
+  doc.setFontSize(12)
+  doc.setTextColor(55,55,55)
+  doc.text('Summary of '+report.period,14,29)
+  autoTable(doc,{startY:36,body:report.summary,theme:'plain',
+    styles:{fontSize:10,cellPadding:2.4},
+    columnStyles:{0:{fontStyle:'bold',cellWidth:125,textColor:[80,80,80]},1:{fontStyle:'bold',textColor:[53,80,122]}},
+    margin:{left:14,right:14,bottom:15}})
+
+  // Staff-level incentive details always begin on a clean second page.
+  doc.addPage()
+  doc.setFontSize(16)
+  doc.setTextColor(53,80,122)
+  doc.text('Staff Incentive Table',14,18)
+  autoTable(doc,{startY:25,head:[report.columns],body:report.rows,theme:'grid',
+    styles:{fontSize:9,cellPadding:2},
+    headStyles:{fillColor:[53,80,122]},
+    columnStyles:{0:{cellWidth:46,fontStyle:'bold'},1:{fontStyle:'bold'}},
+    margin:{left:14,right:14,bottom:15},
+    showHead:'everyPage'})
   doc.save(report.filename+'.pdf')
 }
