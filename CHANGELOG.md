@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [15.2.15]
+
+### Added
+- Added the verified total count of non-discounted Dubai IT packages to the Team Incentives Report summary, immediately before the Dubai IT bonus total.
+
 ## [15.2.14]
 
 ### Changed — two-engine calculator and XLSX reporting
