@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [15.2.16]
 
+### Fixed
+- Corrected the application version displayed in the header and About tab to match the release version; added regression coverage to keep the UI version and package version in sync.
+
 ### Changed — PDF incentive report layout
 - Put the download timestamp at the top-right of the PDF summary page.
 - Separated the summary and staff incentive table onto distinct PDF pages.
