@@ -32,12 +32,19 @@ export function buildSelectedEngineReport(input: {
   let pool = data.totalPool, p1Pool = data.p1Pool, p2Pool = data.p2Pool, remainderFils = data.remainderFils
   let rows: string[][]
   let bonusTotalFils = 0
+  let nonDiscountedDubaiItCount: number | null = null
   if (engine === 'legacy') {
     if (data.viewMode === 'monthly' && !legacyBonuses) throw new Error('Verify Dubai It sales before downloading')
     const issue = auditRoundedIncentives(data.teamSales, pool, p1Pool, p2Pool, results, remainderFils)
     if (issue) throw new Error(issue)
     const bonusSummary = legacyBonuses ? auditLegacyBonusLedger(results, data, legacyBonuses) : null
     bonusTotalFils = bonusSummary?.totalBonusFils ?? 0
+    nonDiscountedDubaiItCount = legacyBonuses
+      ? results.reduce((sum, person) => {
+          const award = legacyBonuses[person.name]
+          return sum + (award ? award.count - (award.discountedCount ?? 0) : 0)
+        }, 0)
+      : null
     rows = results.map(person => {
       const award = bonusSummary?.byEmployee.get(person.name)
       const discount = legacyBonuses?.[person.name]?.discountedCount ?? 0
@@ -65,7 +72,8 @@ export function buildSelectedEngineReport(input: {
         throw new Error('Unverified Dubai It count for ' + p.name)
       return count
     }
-    const net = data.teamSales - results.reduce((n, p) => n + countFor(p) * 10000, 0)
+    nonDiscountedDubaiItCount = results.reduce((sum, person) => sum + countFor(person), 0)
+    const net = data.teamSales - nonDiscountedDubaiItCount * 10000
     if (Math.abs(net - preview.eligibleRevenue) > 1e-6 || toFils(net * preview.rate / 100) !== toFils(pool))
       throw new Error('Scrooge pool does not reconcile')
     const audited = results.map(person => {
@@ -112,6 +120,7 @@ export function buildSelectedEngineReport(input: {
     ['Staff Count', String(data.staffCount)],
     ['Team Target (AED)', data.target.toFixed(2)],
     ['Team Sales (AED)', data.teamSales.toFixed(2)],
+    ...(nonDiscountedDubaiItCount == null ? [] : [['Non-Discounted Dubai IT Count', String(nonDiscountedDubaiItCount)]]),
     ...(hasBonus ? [['Dubai IT Bonus Total (AED)', (bonusTotalFils / 100).toFixed(2)]] : []),
     ['Grand Total Paid (AED)', (totalPaidFils / 100).toFixed(2)],
     ['Accounting Remainder (AED)', (remainderFils / 100).toFixed(2)],
