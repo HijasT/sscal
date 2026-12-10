@@ -395,20 +395,34 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     return buildSelectedEngineReport({engine:engineChoice,results:ordered,data:calculatedData,
       legacyBonuses:legacyBonusLedger,preview:activePreview,counts:dubaiCounts,bonusAed})
   }
+  // Derive these cards from the same model as the PDF/XLSX summary.
+  const reportSummary = exportReady ? getExportReport().summary : null
   const handleExportXLSX=async()=>{
     try {
       const report=getExportReport()
       const XLSX = await import('xlsx')
       const summaryRows: (string | number)[][] = [
-        ['Team Incentives Report'], ['Period', report.period], [], ['Summary'], ...report.summary,
+        ['Team Incentives Report'], ['Period', report.period], ['Downloaded', report.downloadedAt], [], ['Summary'], ['Metric', 'Value'], ...report.summary,
       ]
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
       summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
       summarySheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }]
-      const staffSheet = XLSX.utils.aoa_to_sheet([report.columns, ...report.rows])
+      const staffSheet = XLSX.utils.aoa_to_sheet([
+        ['TEAM INCENTIVE REPORT', ...Array(Math.max(0, report.columns.length - 1)).fill('')],
+        ['Period', report.period],
+        ['Downloaded', report.downloadedAt],
+        [],
+        report.columns,
+        ...report.rows,
+        report.totals,
+      ])
       staffSheet['!cols'] = report.columns.map((column, index) => ({ wch: index === 0 ? 30 : Math.max(14, Math.min(26, column.length + 3)) }))
-      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: report.rows.length, c: report.columns.length - 1 } }) }
-      staffSheet['!freeze'] = { xSplit: 1, ySplit: 1, topLeftCell: 'B2', activePane: 'bottomRight', state: 'frozen' }
+      staffSheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: report.columns.length - 1 } }]
+      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 4, c: 0 }, e: { r: report.rows.length + 4, c: report.columns.length - 1 } }) }
+      staffSheet['!freeze'] = { xSplit: 1, ySplit: 5, topLeftCell: 'B6', activePane: 'bottomRight', state: 'frozen' }
+      staffSheet['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 }
+      staffSheet['!margins'] = { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 }
+      
       const workbook = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary')
       XLSX.utils.book_append_sheet(workbook, staffSheet, 'Staff')
@@ -520,37 +534,31 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             </div>
           )}
 
-          {/* Stats */}
+          {/* Stats — exact downloaded-report summary plus operational metrics. */}
           <div className="summary-stats" style={{marginBottom:'24px'}}>
-            <div className="stat-card">
-              <div className="stat-label">Achievement</div>
-              <div className="stat-value">{calculatedData.teamAchievement.toFixed(2)}<span className="stat-unit">%</span></div>
-              <div style={{display:'flex',alignItems:'center',gap:'10px',marginTop:'8px',flexWrap:'wrap'}}>
-                <div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.tier.name}</div>
-                <div className="tier-badge" style={{background:`${calculatedData.tier.color}22`,color:calculatedData.tier.color,marginTop:0}}>{calculatedData.tier.rate}% rate</div>
+            {reportSummary ? reportSummary.map(([label, value]) => {
+              const isAed = label.endsWith('(AED)')
+              const numericValue = Number(value)
+              const displayValue = isAed && Number.isFinite(numericValue)
+                ? 'AED ' + formatCurrency(numericValue) : value
+              return <div className="stat-card" key={label}>
+                <div className="stat-label">{label}</div>
+                <div className="stat-value" style={{fontSize:'16px',overflowWrap:'anywhere'}}>{displayValue}</div>
               </div>
-            </div>
-            <div className="stat-card"><div className="stat-label">Total Pool</div><div className="stat-value" style={{fontSize:'18px'}}>{activePool==null?'Pending':'AED '+formatCurrency(activePool)}</div></div>
-            <div className="stat-card">
-              <div className="stat-label">Accounting Remainder</div>
-              <div className="stat-value" style={{fontSize:'18px'}}>{activeRemainder==null?'Pending':'AED '+formatCurrency(activeRemainder/100)}</div>
-              <div style={{fontSize:'12px',color:'var(--text-secondary)'}}>
-                {activeRemainder==null?'Selected engine awaiting verification':activeRemainder>0?'Unallocated balance — within the incentive pool':'No rounding difference'}
-              </div>
-            </div>
-            {hasDubaiItBonus && <div className="stat-card"><div className="stat-label">Dubai IT Bonus Total</div><div className="stat-value" style={{fontSize:'18px'}}>AED {formatCurrency(activeBonusTotalFils / 100)}</div></div>}
-            <div className="stat-card"><div className="stat-label">Active Staff</div><div className="stat-value">{calculatedData.staffCount}</div></div>
-            <div className="stat-card"><div className="stat-label">Team Target</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.target)}</div></div>
-            <div className="stat-card"><div className="stat-label">Team Sales</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.teamSales)}</div></div>
+            }) : <>
+              <div className="stat-card"><div className="stat-label">Achievement</div><div className="stat-value">{calculatedData.teamAchievement.toFixed(2)}<span className="stat-unit">%</span></div><div style={{display:'flex',alignItems:'center',gap:'10px',marginTop:'8px',flexWrap:'wrap'}}><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.tier.name}</div><div className="tier-badge" style={{background:`${calculatedData.tier.color}22`,color:calculatedData.tier.color,marginTop:0}}>{calculatedData.tier.rate}% rate</div></div></div>
+              <div className="stat-card"><div className="stat-label">Total Pool</div><div className="stat-value" style={{fontSize:'18px'}}>{activePool==null?'Pending':'AED '+formatCurrency(activePool)}</div></div>
+              <div className="stat-card"><div className="stat-label">Accounting Remainder</div><div className="stat-value" style={{fontSize:'18px'}}>{activeRemainder==null?'Pending':'AED '+formatCurrency(activeRemainder/100)}</div><div style={{fontSize:'12px',color:'var(--text-secondary)'}}>{activeRemainder==null?'Selected engine awaiting verification':activeRemainder>0?'Unallocated balance — within the incentive pool':'No rounding difference'}</div></div>
+              {hasDubaiItBonus && <div className="stat-card"><div className="stat-label">Dubai IT Bonus Total</div><div className="stat-value" style={{fontSize:'18px'}}>AED {formatCurrency(activeBonusTotalFils / 100)}</div></div>}
+              <div className="stat-card"><div className="stat-label">Active Staff</div><div className="stat-value">{calculatedData.staffCount}</div></div>
+              <div className="stat-card"><div className="stat-label">Team Target</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.target)}</div></div>
+              <div className="stat-card"><div className="stat-label">Team Sales</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.teamSales)}</div></div>
+            </>}
             <div className="stat-card"><div className="stat-label">Avg Sales / Person</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.avgSales)}</div></div>
             <div className="stat-card"><div className="stat-label">Total Packages</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamPackages.toLocaleString('en-US')}</div></div>
             <div className="stat-card"><div className="stat-label">Avg Packages / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgPackages.toFixed(1)}</div></div>
-            {calculatedData.teamClients > 0 && (
-              <>
-                <div className="stat-card"><div className="stat-label">Total Clients</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamClients}</div></div>
-                <div className="stat-card"><div className="stat-label">Avg Clients / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgClients.toFixed(1)}</div></div>
-              </>
-            )}
+            {calculatedData.teamClients > 0 && <div className="stat-card"><div className="stat-label">Total Clients</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamClients}</div></div>}
+            <div className="stat-card"><div className="stat-label">Avg Clients / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgClients.toFixed(1)}</div></div>
           </div>
 
           {/* Tier Ladder — between stats and table */}
