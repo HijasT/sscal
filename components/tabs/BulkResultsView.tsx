@@ -402,7 +402,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       const report=getExportReport()
       const XLSX = await import('xlsx')
       const summaryRows: (string | number)[][] = [
-        ['Team Incentives Report'], ['Period', report.period], [], ['Summary'], ...report.summary,
+        ['Team Incentives Report'], ['Period', report.period], ['Downloaded', report.downloadedAt], [], ['Summary'], ['Metric', 'Value'], ...report.summary,
       ]
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
       summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
@@ -410,6 +410,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       const staffSheet = XLSX.utils.aoa_to_sheet([
         ['TEAM INCENTIVE REPORT', ...Array(Math.max(0, report.columns.length - 1)).fill('')],
         ['Period', report.period],
+        ['Downloaded', report.downloadedAt],
         [],
         report.columns,
         ...report.rows,
@@ -417,8 +418,8 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       ])
       staffSheet['!cols'] = report.columns.map((column, index) => ({ wch: index === 0 ? 30 : Math.max(14, Math.min(26, column.length + 3)) }))
       staffSheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: report.columns.length - 1 } }]
-      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: report.rows.length + 3, c: report.columns.length - 1 } }) }
-      staffSheet['!freeze'] = { xSplit: 1, ySplit: 4, topLeftCell: 'B5', activePane: 'bottomRight', state: 'frozen' }
+      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 4, c: 0 }, e: { r: report.rows.length + 4, c: report.columns.length - 1 } }) }
+      staffSheet['!freeze'] = { xSplit: 1, ySplit: 5, topLeftCell: 'B6', activePane: 'bottomRight', state: 'frozen' }
       staffSheet['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 }
       staffSheet['!margins'] = { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 }
       
