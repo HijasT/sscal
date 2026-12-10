@@ -108,21 +108,27 @@ export function buildSelectedEngineReport(input: {
   const downloadedAt = new Date().toLocaleString('en-AE', {
     timeZone: 'Asia/Dubai', dateStyle: 'medium', timeStyle: 'short',
   })
+  const tierRate = engine === 'scrooge' && preview?.ok ? preview.rate : data.tier.rate
+  const achievement = engine === 'scrooge' && preview?.ok ? preview.achievement : data.teamAchievement
+  const salesAfterDubaiItDeduction = nonDiscountedDubaiItCount == null
+    ? null : data.teamSales - nonDiscountedDubaiItCount * 10000
   const summary = [
     ['Engine', engineLabel],
-    ['Downloaded', downloadedAt],
-    ['Team Achievement', (engine === 'scrooge' && preview?.ok ? preview.achievement : data.teamAchievement).toFixed(2) + '%'],
-    ['Current Tier', data.tier.name + ' (' + (engine === 'scrooge' && preview?.ok ? preview.rate : data.tier.rate) + '% rate)'],
-    ['Total Pool (AED)', pool.toFixed(2)],
-    ['Pool Split (P1 / P2)', (engine === 'legacy' ? data.p1Split : 50) + '% / ' + (engine === 'legacy' ? 100 - data.p1Split : 50) + '%'],
-    ['P1 Pool (Equal Share) (AED)', p1Pool.toFixed(2)],
-    ['P2 Pool (Performance Share) (AED)', p2Pool.toFixed(2)],
+    ['Sales Target (AED)', data.target.toFixed(2)],
+    ['Sales Achieved (AED)', data.teamSales.toFixed(2)],
+    ['Team Achievement', achievement.toFixed(2) + '%'],
+    ['Tier Achieved', data.tier.name + ' — ' + tierRate + '%'],
+    ...(nonDiscountedDubaiItCount == null ? [] : [
+      ['Non-Discounted Dubai IT Count', String(nonDiscountedDubaiItCount)],
+      ['Total Dubai IT Bonus (AED)', (bonusTotalFils / 100).toFixed(2)],
+      ['Sales After Dubai IT Deduction (AED)', salesAfterDubaiItDeduction!.toFixed(2)],
+    ]),
+    ['Incentive Pool (AED)', pool.toFixed(2)],
+    ['Pool Split', (engine === 'legacy' ? data.p1Split : 50) + '% P1 / ' + (engine === 'legacy' ? 100 - data.p1Split : 50) + '% P2'],
+    ['P1 Pool (Equal) (AED)', p1Pool.toFixed(2)],
+    ['P2 Pool (Personal) (AED)', p2Pool.toFixed(2)],
     ['Staff Count', String(data.staffCount)],
-    ['Team Target (AED)', data.target.toFixed(2)],
-    ['Team Sales (AED)', data.teamSales.toFixed(2)],
-    ...(nonDiscountedDubaiItCount == null ? [] : [['Non-Discounted Dubai IT Count', String(nonDiscountedDubaiItCount)]]),
-    ...(hasBonus ? [['Dubai IT Bonus Total (AED)', (bonusTotalFils / 100).toFixed(2)]] : []),
-    ['Grand Total Paid (AED)', (totalPaidFils / 100).toFixed(2)],
+    ['Incentive Paid (AED)', (totalPaidFils / 100).toFixed(2)],
     ['Accounting Remainder (AED)', (remainderFils / 100).toFixed(2)],
   ]
   const columns = hasBonus ? [...REPORT_COLUMNS_BASE, 'Dubai IT Bonus (AED)'] : [...REPORT_COLUMNS_BASE]
