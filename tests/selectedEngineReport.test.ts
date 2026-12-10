@@ -81,3 +81,26 @@ test('individual estimates use Legacy and Scrooge pool and revenue-share policie
 test('period filenames use actual calculated months and years',()=>{
  assert.equal(reportPeriodFilename(['Dec 26','Nov26','Jan 27']),'Nov 2026, Dec 2026, Jan 2027')
 })
+
+test('report totals row reconciles every numeric staff column for Legacy and Scrooge',()=>{
+ const staff=[{name:'A',sales:70000,packages:7,clients:6,workingDays:20},{name:'B',sales:40000,packages:4,clients:3,workingDays:20}]
+ const result=calculateBulkReport({sheets:[{sheetName:'Nov 26',staff,target:100000,teamTotal:{sales:110000,packages:11}}],manualTarget:'',p1Split:50,excludedStaff:new Set(),viewMode:'monthly'})
+ assert.ok(result.ok)
+ if(!result.ok)return
+ const input={period:'Nov 26',daysInMonth:30,teamTarget:100000,bonusAed:500,staff:staff.map((p,i)=>({name:p.name,sales:p.sales,fullPriceDubaiItCount:i===0?2:0,eligibleCalendarDays:30,isExistingStaff:true}))}
+ for(const engine of ['legacy','scrooge'] as const){
+  const preview=engine==='scrooge'?previewScrooge(input):null
+  const report=buildSelectedEngineReport({engine,results:result.results,data:result.data,preview,counts:{A:2,B:0},bonusAed:500,legacyBonuses:{A:{count:2,amount:1000},B:{count:0,amount:0}}})
+  assert.equal(report.totals.length,report.columns.length)
+  assert.equal(report.totals[0],'TOTAL')
+  assert.equal(report.totals[1],(report.rows.reduce((sum,row)=>sum+toFils(Number(row[1])),0)/100).toFixed(2))
+  assert.equal(report.totals[2],'11')
+  assert.equal(report.totals[3],'9')
+  assert.equal(report.totals[4],'110000.00')
+  assert.equal(report.totals[5],'100.00')
+  assert.equal(report.totals[6],'2')
+  assert.equal(report.totals[7],(report.rows.reduce((sum,row)=>sum+toFils(Number(row[7])),0)/100).toFixed(2))
+  assert.equal(report.totals[8],(report.rows.reduce((sum,row)=>sum+toFils(Number(row[8])),0)/100).toFixed(2))
+  assert.equal(report.totals[9],'1000.00')
+ }
+})
