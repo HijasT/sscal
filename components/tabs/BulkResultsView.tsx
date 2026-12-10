@@ -407,10 +407,21 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows)
       summarySheet['!cols'] = [{ wch: 34 }, { wch: 56 }]
       summarySheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }]
-      const staffSheet = XLSX.utils.aoa_to_sheet([report.columns, ...report.rows])
+      const staffSheet = XLSX.utils.aoa_to_sheet([
+        ['TEAM INCENTIVE REPORT', ...Array(Math.max(0, report.columns.length - 1)).fill('')],
+        ['Period', report.period],
+        [],
+        report.columns,
+        ...report.rows,
+        report.totals,
+      ])
       staffSheet['!cols'] = report.columns.map((column, index) => ({ wch: index === 0 ? 30 : Math.max(14, Math.min(26, column.length + 3)) }))
-      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: report.rows.length, c: report.columns.length - 1 } }) }
-      staffSheet['!freeze'] = { xSplit: 1, ySplit: 1, topLeftCell: 'B2', activePane: 'bottomRight', state: 'frozen' }
+      staffSheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: report.columns.length - 1 } }]
+      staffSheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: report.rows.length + 3, c: report.columns.length - 1 } }) }
+      staffSheet['!freeze'] = { xSplit: 1, ySplit: 4, topLeftCell: 'B5', activePane: 'bottomRight', state: 'frozen' }
+      staffSheet['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 }
+      staffSheet['!margins'] = { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 }
+      
       const workbook = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary')
       XLSX.utils.book_append_sheet(workbook, staffSheet, 'Staff')
@@ -545,7 +556,8 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
             <div className="stat-card"><div className="stat-label">Avg Sales / Person</div><div className="stat-value" style={{fontSize:'16px'}}>AED {formatCurrency(calculatedData.avgSales)}</div></div>
             <div className="stat-card"><div className="stat-label">Total Packages</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamPackages.toLocaleString('en-US')}</div></div>
             <div className="stat-card"><div className="stat-label">Avg Packages / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgPackages.toFixed(1)}</div></div>
-            {calculatedData.teamClients > 0 && <><div className="stat-card"><div className="stat-label">Total Clients</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamClients}</div></div><div className="stat-card"><div className="stat-label">Avg Clients / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgClients.toFixed(1)}</div></div></>}
+            {calculatedData.teamClients > 0 && <div className="stat-card"><div className="stat-label">Total Clients</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.teamClients}</div></div>}
+            <div className="stat-card"><div className="stat-label">Avg Clients / Person</div><div className="stat-value" style={{fontSize:'18px'}}>{calculatedData.avgClients.toFixed(1)}</div></div>
           </div>
 
           {/* Tier Ladder — between stats and table */}
