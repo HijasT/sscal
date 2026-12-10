@@ -46,8 +46,11 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
   const staffRows=XLSX.utils.sheet_to_json(workbook.Sheets.Staff,{header:1})
   expect(summary).toContainEqual(['Engine','Legacy Engine'])
   expect(summary).toContainEqual(['Team Achievement','100.00%'])
-  expect(summary).toContainEqual(['Total Pool (AED)','3.00'])
-  expect(summary.some(row=>row[0]==='Downloaded'&&String(row[1]).length>0)).toBe(true)
+  expect(summary).toContainEqual(['Non-Discounted Dubai IT Count','0'])
+  expect(summary).toContainEqual(['Total Dubai IT Bonus (AED)','0.00'])
+  expect(summary).toContainEqual(['Sales After Dubai IT Deduction (AED)','100.00'])
+  expect(summary).toContainEqual(['Incentive Pool (AED)','3.00'])
+  expect(summary).toContainEqual(['Incentive Paid (AED)','3.00'])
   expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
   expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
   expect(staffRows.some(row=>row[0]==='Cora AE03-101')).toBe(true)
@@ -67,18 +70,24 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
   expect(pdfBytes.subarray(0,4).toString()).toBe('%PDF')
   const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs')
   const doc=await pdfjs.getDocument({data:new Uint8Array(pdfBytes),useSystemFonts:true}).promise
-  let text=''
-  for(let n=1;n<=doc.numPages;n++){
-    const page=await doc.getPage(n)
-    const content=await page.getTextContent()
-    text+=content.items.map(item=>item.str).join(' ') + '\n'
+  expect(doc.numPages).toBeGreaterThanOrEqual(2)
+  const pageText=async n=>{
+    const pdfPage=await doc.getPage(n)
+    const content=await pdfPage.getTextContent()
+    return content.items.map(item=>item.str).join(' ')
   }
-  expect(text).toContain('Accounting Remainder')
-  expect(text).toContain('Legacy Engine')
-  expect(text).toContain('Team Achievement')
-  expect(text).toContain('Team Sales')
-  expect(text).toContain('Total Pool')
-  expect(text).toContain('0.00')
+  const summaryPage=await pageText(1)
+  const staffPage=await pageText(2)
+  expect(summaryPage).toContain('Downloaded:')
+  expect(summaryPage).toContain('Summary of Nov 2026')
+  expect(summaryPage).toContain('Accounting Remainder')
+  expect(summaryPage).toContain('Legacy Engine')
+  expect(summaryPage).toContain('Team Achievement')
+  expect(summaryPage).toContain('Sales Achieved')
+  expect(summaryPage).toContain('Incentive Pool')
+  expect(summaryPage).not.toContain('Cora AE03-101')
+  expect(staffPage).toContain('Staff Incentive Table')
+  expect(staffPage).toContain('Cora AE03-101')
 })
 
 test('staff exclusion re-calculates the tier, payouts and Accounting Remainder',async ({page})=>{
