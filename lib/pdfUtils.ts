@@ -143,32 +143,47 @@ export async function exportSelectedEnginePDF(report: import('./selectedEngineRe
   const doc=new jsPDF({orientation:'landscape'})
   const pageWidth=doc.internal.pageSize.getWidth()
 
-  // Page 1 is a dedicated summary page. Keep the generated timestamp in the
-  // upper-right corner, separate from the financial summary rows.
-  doc.setFontSize(18)
-  doc.setTextColor(53,80,122)
-  doc.text('Team Incentive Report',14,20)
-  doc.setFontSize(10)
-  doc.setTextColor(110,110,110)
-  doc.text('Downloaded: '+report.downloadedAt,pageWidth-14,12,{align:'right'})
+  // Page 1: branded report heading, download timestamp and a clearly headed summary table.
+  doc.setFontSize(19)
+  doc.setTextColor(37,55,86)
+  doc.text('TEAM INCENTIVE REPORT',14,20)
+  doc.setFontSize(9)
+  doc.setTextColor(105,112,124)
+  doc.text('DOWNLOADED  '+report.downloadedAt,pageWidth-14,13,{align:'right'})
   doc.setFontSize(12)
-  doc.setTextColor(55,55,55)
+  doc.setTextColor(53,80,122)
   doc.text('Summary of '+report.period,14,29)
-  autoTable(doc,{startY:36,body:report.summary,theme:'plain',
-    styles:{fontSize:10,cellPadding:2.4},
-    columnStyles:{0:{fontStyle:'bold',cellWidth:125,textColor:[80,80,80]},1:{fontStyle:'bold',textColor:[53,80,122]}},
-    margin:{left:14,right:14,bottom:15}})
+  autoTable(doc,{startY:35,head:[['Metric','Value']],body:report.summary,theme:'striped',
+    styles:{fontSize:9.5,cellPadding:3.1,overflow:'linebreak'},
+    headStyles:{fillColor:[53,80,122],textColor:[255,255,255],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[246,248,252]},
+    columnStyles:{0:{fontStyle:'bold',cellWidth:112,textColor:[70,78,91]},1:{fontStyle:'bold',textColor:[37,65,108]}},
+    margin:{left:14,right:14,bottom:17}})
 
-  // Staff-level incentive details always begin on a clean second page.
+  // Page 2 onward: a wide, readable staff table with a reconciled TOTAL footer.
   doc.addPage()
   doc.setFontSize(16)
-  doc.setTextColor(53,80,122)
-  doc.text('Staff Incentive Table',14,18)
-  autoTable(doc,{startY:25,head:[report.columns],body:report.rows,theme:'grid',
-    styles:{fontSize:9,cellPadding:2},
-    headStyles:{fillColor:[53,80,122]},
-    columnStyles:{0:{cellWidth:46,fontStyle:'bold'},1:{fontStyle:'bold'}},
-    margin:{left:14,right:14,bottom:15},
-    showHead:'everyPage'})
+  doc.setTextColor(37,55,86)
+  doc.text('STAFF INCENTIVE TABLE',14,17)
+  doc.setFontSize(9)
+  doc.setTextColor(105,112,124)
+  doc.text(report.period+'  •  '+report.engine.toUpperCase()+' ENGINE',14,23)
+  autoTable(doc,{startY:28,head:[report.columns],body:report.rows,foot:[report.totals],theme:'grid',
+    styles:{fontSize:7.2,cellPadding:1.8,overflow:'linebreak',valign:'middle'},
+    headStyles:{fillColor:[53,80,122],textColor:[255,255,255],fontSize:7.2,fontStyle:'bold',halign:'center'},
+    bodyStyles:{textColor:[45,52,64]},
+    alternateRowStyles:{fillColor:[247,249,252]},
+    footStyles:{fillColor:[225,232,243],textColor:[30,48,75],fontStyle:'bold',lineWidth:0.2,lineColor:[150,165,185]},
+    columnStyles:{0:{cellWidth:42,fontStyle:'bold'},1:{cellWidth:23,halign:'right'},2:{cellWidth:15,halign:'right'},3:{cellWidth:20,halign:'right'},4:{cellWidth:23,halign:'right'},5:{cellWidth:17,halign:'right'},6:{cellWidth:15,halign:'center'},7:{cellWidth:21,halign:'right'},8:{cellWidth:21,halign:'right'},...(report.columns.length>9?{9:{cellWidth:25,halign:'right'}}:{})},
+    margin:{left:10,right:10,top:28,bottom:17},
+    showHead:'everyPage',showFoot:'lastPage',horizontalPageBreak:true,horizontalPageBreakRepeat:[0]})
+  const pageCount=doc.getNumberOfPages()
+  for(let page=1;page<=pageCount;page++){
+    doc.setPage(page)
+    doc.setFontSize(7.5)
+    doc.setTextColor(125,132,143)
+    doc.text('Kleon • Confidential incentive report',10,doc.internal.pageSize.getHeight()-8)
+    doc.text('Page '+page+' of '+pageCount,pageWidth-10,doc.internal.pageSize.getHeight()-8,{align:'right'})
+  }
   doc.save(report.filename+'.pdf')
 }
