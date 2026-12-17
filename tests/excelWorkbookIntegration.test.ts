@@ -151,3 +151,38 @@ test('manual cutoff only affects the newest sheet in a multi-month workbook', ()
   assert.equal(oct.lastReportedDay, 3)
   assert.equal(oct.staff[0].workingDays, 3)
 })
+
+
+test('explicit Dubai IT count column is parsed as staff-entered non-discounted counts', () => {
+  const workbook = buildWorkbook([
+    ['TARGET', 200],
+    [],
+    [null, null, null, 1, 2, 'Nov 26 Ttl', 'Dubai IT'],
+    ['Example A AE01-227', 'Count of Packages', null, 1, 1, 2, 2],
+    [null, 'Count of Clients', null, 3, 2, 5, null],
+    [null, 'Sum of Sales', null, 20000, 30000, 50000, null],
+    ['Example B AE02-138', 'Count of Packages', null, 1, 1, 2, 0],
+    [null, 'Count of Clients', null, 1, 1, 2, null],
+    [null, 'Sum of Sales', null, 10000, 15000, 25000, null],
+    ['Grand totals'],
+  ])
+  const [month] = parseExcelWorkbook(workbook, XLSX)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, 2)
+  assert.equal(month.staff[1].nonDiscountedDubaiItCount, 0)
+})
+
+test('blank or invalid explicit Dubai IT counts are not silently treated as zero', () => {
+  const workbook = buildWorkbook([
+    ['TARGET', 100], [],
+    [null, null, null, 1, 'Nov 26 Ttl', 'Dubai IT'],
+    ['A AE01-227', 'Count of Packages', null, 2, 2, null],
+    [null, 'Sum of Sales', null, 20000, 20000, null],
+    ['B AE02-138', 'Count of Packages', null, 1, 1, -1],
+    [null, 'Sum of Sales', null, 10000, 10000, null],
+    ['Grand totals'],
+  ])
+  const [month] = parseExcelWorkbook(workbook, XLSX)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, null)
+  assert.equal(month.staff[1].nonDiscountedDubaiItCount, null)
+  assert.equal(month.warnings?.filter(w => w.includes('Dubai IT count')).length, 2)
+})
