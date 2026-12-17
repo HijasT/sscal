@@ -15,6 +15,8 @@ export interface StaffData {
   clients?: number
   /** Daily figures from uploaded workbook; absent on older cached data. */
   daily?: DailyStaffValue[]
+  /** Explicit staff-entered count from the workbook's Dubai IT column; null means missing/invalid. */
+  nonDiscountedDubaiItCount?: number | null
   /** Package-price formula inspections; always review uncertain entries. */
   dubaiItCells?: DubaiItCell[]
   /** Earliest explicitly entered sales value (including zero), not inferred attendance blanks. */
