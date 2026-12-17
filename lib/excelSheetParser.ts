@@ -73,6 +73,20 @@ export function extractStaffFromSheet(
     console.warn(`No total column for ${sheetName}; summing daily columns instead`)
   }
 
+  // Explicit staff-entered non-discounted Dubai IT count column, when present.
+  // It is distinct from the daily sales formula inspection and is the primary
+  // count source for the new workbook format.
+  let explicitDubaiItCol = -1
+  for (let col = 0; col <= range.e.c; col++) {
+    const value = worksheet[XLSX.utils.encode_cell({ r: 2, c: col })]?.v
+    const header = String(value ?? '').trim().toLowerCase().replace(/[()_\-]+/g, ' ').replace(/\s+/g, ' ')
+    if (/^dubai\s*it(?:\s+non\s+discounted)?$/.test(header) ||
+        /^non\s+discounted\s+dubai\s*it$/.test(header)) {
+      explicitDubaiItCol = col
+      break
+    }
+  }
+
   // Build list of genuine daily columns.
   //
   // Excel stores day-of-month headers in several ways depending on how the
@@ -209,6 +223,26 @@ export function extractStaffFromSheet(
         const sales    = readTotal(row - 1 + salesRowOffset, `${who} (sales)`)
         const clients  = hasClientsRow ? readTotal(row, `${who} (clients)`) : 0
 
+        let nonDiscountedDubaiItCount: number | null | undefined
+        if (explicitDubaiItCol !== -1) {
+          const countCell = worksheet[XLSX.utils.encode_cell({ r: row - 1, c: explicitDubaiItCol })]
+          const rawCount = countCell?.v
+          if (rawCount == null || String(rawCount).trim() === '') {
+            nonDiscountedDubaiItCount = null
+            warnings.push(`${sheetName}: ${who} has no value in the Dubai IT count column; enter 0 if none.`)
+          } else {
+            const parsedCount = typeof rawCount === 'number' ? rawCount : Number(String(rawCount).replaceAll(',', '').trim())
+            if (!Number.isSafeInteger(parsedCount) || parsedCount < 0 ||
+                parsedCount * 10000 > sales + 0.005) {
+              nonDiscountedDubaiItCount = null
+              warnings.push(`${sheetName}: ${who} has an invalid Dubai IT count; enter a whole number that does not exceed recorded sales.`)
+            } else {
+              nonDiscountedDubaiItCount = parsedCount
+            }
+          }
+        }
+
+
         // Count working days over genuine day columns only.
         // Numeric zero is a valid day worked; blank attendance is resolved
         // after the sheet-wide last-reported-day cutoff is known.
@@ -264,6 +298,7 @@ export function extractStaffFromSheet(
           workingDays,
           daily,
           dubaiItCells,
+          ...(explicitDubaiItCol !== -1 ? { nonDiscountedDubaiItCount } : {}),
           firstExplicitWorkedDay,
         }
 
