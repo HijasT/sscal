@@ -274,14 +274,25 @@ export function extractStaffFromSheet(
           })
         }
 
-        // A precomputed total that does not reconcile to inspected daily values
-        // cannot justify a zero Dubai It count. Require explicit review.
+        // In the Dec-26 workbook format, column S is a dedicated Dubai IT
+        // column. The package row stores the staff-entered non-discounted count;
+        // the Sales Ttl row stores AED 10,000 per package. Monthly totals sum
+        // column S plus the daily columns, while daily inspection starts at T.
+        // Include that declared amount in reconciliation to avoid false review
+        // flags, but never infer a count when the explicit cell is blank/invalid.
         const inspectedSales = dubaiItCells.reduce((sum, item) => sum + item.sales, 0)
-        if (sales > 0 && Math.abs(inspectedSales - sales) > 0.011) {
+        const declaredDubaiItSales =
+          explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount != null
+            ? nonDiscountedDubaiItCount * 10000
+            : 0
+        const reconciledSales = inspectedSales + declaredDubaiItSales
+        if (sales > 0 && Math.abs(reconciledSales - sales) > 0.011) {
           dubaiItCells.push({
-            day: 0, address: 'MONTH_TOTAL', sales: Math.max(0, sales - inspectedSales),
+            day: 0, address: 'MONTH_TOTAL', sales: Math.max(0, sales - reconciledSales),
             detected: 0, status: 'review',
-            reason: 'Monthly sales total differs from inspected positive daily entries; verify missing/unexplained revenue',
+            reason: explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount == null
+              ? 'Monthly sales total cannot be reconciled because the explicit Dubai IT count is blank or invalid; verify the count'
+              : 'Monthly sales total differs from inspected daily sales plus declared Dubai IT sales; verify missing/unexplained revenue',
           })
         }
 
