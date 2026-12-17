@@ -224,7 +224,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   // Never present stale or unverified Scrooge figures as ranked payouts.
   const selectedSheet = viewMode === 'monthly' ? getSheetsForView()[0] : undefined
   const snapshotKey = JSON.stringify([
-    selectedSheet?.sheetName, calculatedData?.target, selectedSheet?.staff.map(p=>[p.name,p.dubaiItCells,p.firstExplicitWorkedDay]),
+    selectedSheet?.sheetName, calculatedData?.target, selectedSheet?.staff.map(p=>[p.name,p.dubaiItCells,p.nonDiscountedDubaiItCount,p.firstExplicitWorkedDay]),
     results.map(p => [p.name, p.sales, p.totalIncentive]),
   ])
   const engineReady = engineChoice !== 'legacy' && !!selectedSheet &&
