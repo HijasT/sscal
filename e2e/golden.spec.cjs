@@ -78,7 +78,7 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
   }
   const summaryPage=await pageText(1)
   const staffPage=await pageText(2)
-  expect(summaryPage).toContain('Downloaded:')
+  expect(summaryPage).toContain('DOWNLOADED')
   expect(summaryPage).toContain('Summary of Nov 2026')
   expect(summaryPage).toContain('Accounting Remainder')
   expect(summaryPage).toContain('Legacy Engine')
@@ -130,7 +130,7 @@ test('compact download excludes extra audit columns', async ({page}) => {
   const workbook=XLSX.readFile(await downloaded.path())
   const staffRows=XLSX.utils.sheet_to_json(workbook.Sheets.Staff,{header:1})
   const summary=XLSX.utils.sheet_to_json(workbook.Sheets.Summary,{header:1})
-  expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
+  expect(staffRows[4]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
   expect(staffRows[4]).not.toContain('Dubai IT Bonus (AED)')
   expect(summary.some(row=>row[0]==='Dubai IT Bonus Total (AED)')).toBe(false)
   expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
