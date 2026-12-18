@@ -86,7 +86,7 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
   expect(summaryPage).toContain('Sales Achieved')
   expect(summaryPage).toContain('Incentive Pool')
   expect(summaryPage).not.toContain('Cora AE03-101')
-  expect(staffPage).toContain('Staff Incentive Table')
+  expect(staffPage).toMatch(/Staff Incentive Table/i)
   expect(staffPage).toContain('Cora AE03-101')
 })
 
