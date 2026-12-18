@@ -1,5 +1,5 @@
 /**
- * Catalogue tests: the blood-collection journey (single draw, max tubes) and the
+ * Catalogue tests: the blood-collection journey (single draw, summed tubes) and the
  * "Blood tests only" / "Non-invasive" filters (components-based).
  *
  * Run with:  npm test   (Node's built-in runner via tsx)
@@ -37,13 +37,13 @@ const GUT = svc(24) // BCA + Gut Kit + Vital Signs, no blood draw
 const DNA_ESS = svc(36) // Swab + Questionnaire + Vital Signs, no blood draw
 const COELIAC = svc(14) // Blood Collection only, 1 tube
 
-// ---------- Blood Collection in the journey is one draw with the MAX tube count ----------
-test('journey: blood collection is a single step carrying the max tube count', () => {
-  const j = buildJourney([STANDARD, DUBAI_M]) // 3 tubes and 13 tubes
+// ---------- Blood Collection in the journey is one draw with the SUM of required tubes ----------
+test('journey: blood collection is a single step carrying the summed tube count', () => {
+  const j = buildJourney([STANDARD, DUBAI_M]) // 3 tubes + 13 tubes
   const blood = j.steps.find((s) => s.label === 'Blood Collection')
   assert.ok(blood, 'Blood Collection step present')
   assert.equal(blood!.count, 1, 'single draw, not a repeat count')
-  assert.equal(blood!.tubes, 13, 'max of 3 and 13, not the sum')
+  assert.equal(blood!.tubes, 16, 'sum of 3 and 13 tubes')
 })
 
 test('journey: vital signs happens once (no repeat count)', () => {
