@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comparePackageMarkers, findTopPackagesForMarkers, getServiceById, getVisibleServices } from '../lib/catalogueUtils.ts'
+import { buildJourney, bloodTubes, comparePackageMarkers, findTopPackagesForMarkers, getServiceById, getVisibleServices, packageComponents } from '../lib/catalogueUtils.ts'
 import { packageSummary, PACKAGE_SUMMARIES } from '../lib/packageSummaries.ts'
 
 const svc = (id: number) => {
@@ -56,4 +56,20 @@ test('marker finder clearly identifies partial matches', () => {
     assert.equal(result.covered + result.missing.length, result.total)
   }
   assert.deepEqual(findTopPackagesForMarkers(new Set(), 'M'), [])
+})
+
+
+test('client journey sums blood tubes required by every selected package', () => {
+  const bloodPackages = getVisibleServices().filter(
+    (service) => packageComponents(service).includes('Blood Collection') && (bloodTubes(service) ?? 0) > 0
+  )
+  const selected = bloodPackages.slice(0, 2)
+  assert.equal(selected.length, 2, 'Expected at least two packages with blood collection requirements')
+
+  const expectedTubes = selected.reduce((total, service) => total + (bloodTubes(service) ?? 0), 0)
+  const bloodCollection = buildJourney(selected).steps.find((step) => step.label === 'Blood Collection')
+
+  assert.ok(bloodCollection)
+  assert.equal(bloodCollection.count, 1, 'Blood Collection remains a single journey step')
+  assert.equal(bloodCollection.tubes, expectedTubes)
 })
