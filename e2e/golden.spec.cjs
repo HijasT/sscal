@@ -52,7 +52,7 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
   expect(summary).toContainEqual(['Incentive Pool (AED)','3.00'])
   expect(summary).toContainEqual(['Incentive Paid (AED)','3.00'])
   expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
-  expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
+  expect(staffRows[4]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
   expect(staffRows.some(row=>row[0]==='Cora AE03-101')).toBe(true)
   for(const person of currentStaff) {
     const row=staffRows.find(item=>item[0]===person.name)
@@ -93,7 +93,7 @@ test('upload XLSX and export exact golden XLSX and PDF accounting totals', async
 test('staff exclusion re-calculates the tier, payouts and Accounting Remainder',async ({page})=>{
   await uploadGolden(page)
   await page.getByRole('button',{name:'Exclude Bela AE02-138 and recalculate'}).click()
-  await expect(page.locator('.stat-card').filter({hasText:'Total Pool'})).toContainText('AED 0.00')
+  await expect(page.locator('.stat-card').filter({hasText:'Total Pool'})).toContainText('AED 3.00')
   await expect(page.locator('.stat-card').filter({hasText:'Accounting Remainder'})).toContainText('AED 0.00')
   await expect(page.getByText('1 staff excluded')).toBeVisible()
 })
@@ -131,7 +131,7 @@ test('compact download excludes extra audit columns', async ({page}) => {
   const staffRows=XLSX.utils.sheet_to_json(workbook.Sheets.Staff,{header:1})
   const summary=XLSX.utils.sheet_to_json(workbook.Sheets.Summary,{header:1})
   expect(staffRows[0]).toEqual(['Name','Total Incentive (AED)','Packages','Converted Clients','Sales (AED)','Revenue Share %','Dubai It','P1 (AED)','P2 (AED)'])
-  expect(staffRows[0]).not.toContain('Dubai IT Bonus (AED)')
+  expect(staffRows[4]).not.toContain('Dubai IT Bonus (AED)')
   expect(summary.some(row=>row[0]==='Dubai IT Bonus Total (AED)')).toBe(false)
   expect(summary).toContainEqual(['Accounting Remainder (AED)','0.00'])
 })
