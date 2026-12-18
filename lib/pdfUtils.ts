@@ -153,8 +153,10 @@ export async function exportSelectedEnginePDF(report: import('./selectedEngineRe
   doc.setFontSize(12)
   doc.setTextColor(53,80,122)
   doc.text('Summary of '+report.period,14,29)
-  autoTable(doc,{startY:35,head:[['Metric','Value']],body:report.summary,theme:'striped',
-    styles:{fontSize:9.5,cellPadding:3.1,overflow:'linebreak'},
+  autoTable(doc,{startY:33,head:[['Metric','Value']],body:report.summary,theme:'striped',
+    // Keep the complete accounting summary on page 1; never let the final
+    // reconciliation rows spill onto the staff-table page.
+    styles:{fontSize:8.5,cellPadding:2.1,overflow:'linebreak'},
     headStyles:{fillColor:[53,80,122],textColor:[255,255,255],fontStyle:'bold'},
     alternateRowStyles:{fillColor:[246,248,252]},
     columnStyles:{0:{fontStyle:'bold',cellWidth:112,textColor:[70,78,91]},1:{fontStyle:'bold',textColor:[37,65,108]}},
