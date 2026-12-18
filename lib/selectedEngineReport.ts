@@ -16,6 +16,7 @@ export interface CompactReport {
   downloadedAt: string
   columns: string[]
   rows: string[][]
+  totals: string[]
   remainderFils: number
   poolFils: number
   filename: string
@@ -101,6 +102,32 @@ export function buildSelectedEngineReport(input: {
     })
   }
   const hasBonus = bonusTotalFils > 0
+  const sumMoneyColumn = (index: number) => rows.reduce((sum, row) => sum + toFils(Number(row[index]) || 0), 0)
+  const sumCountColumn = (index: number) => rows.reduce((sum, row) => {
+    const value = row[index]
+    if (!value || value === 'N/A') return sum
+    return sum + value.split('+').reduce((partSum, part) => partSum + (Number(part) || 0), 0)
+  }, 0)
+  const totalDubaiIt = rows.reduce((sum, row) => {
+    const value = row[6]
+    if (!value || value === 'N/A') return sum
+    const [full = '0', discounted = '0'] = value.split('+')
+    return { full: sum.full + (Number(full) || 0), discounted: sum.discounted + (Number(discounted) || 0) }
+  }, { full: 0, discounted: 0 })
+  const totalClients = sumCountColumn(3)
+  const totalShare = rows.reduce((sum, row) => sum + (Number(row[5]) || 0), 0)
+  const totals = [
+    'TOTAL',
+    (sumMoneyColumn(1) / 100).toFixed(2),
+    String(sumCountColumn(2)),
+    String(totalClients),
+    (sumMoneyColumn(4) / 100).toFixed(2),
+    totalShare.toFixed(2),
+    totalDubaiIt.discounted ? totalDubaiIt.full + '+' + totalDubaiIt.discounted : String(totalDubaiIt.full),
+    (sumMoneyColumn(7) / 100).toFixed(2),
+    (sumMoneyColumn(8) / 100).toFixed(2),
+    ...(hasBonus ? [(sumMoneyColumn(9) / 100).toFixed(2)] : []),
+  ]
   const engineLabel = hasBonus && bonusAed > 0
     ? `${ENGINE_LABELS[engine]} (AED ${bonusAed.toFixed(2)} Dubai IT bonus/package)`
     : ENGINE_LABELS[engine]
@@ -133,7 +160,7 @@ export function buildSelectedEngineReport(input: {
   ]
   const columns = hasBonus ? [...REPORT_COLUMNS_BASE, 'Dubai IT Bonus (AED)'] : [...REPORT_COLUMNS_BASE]
   return {
-    engine, period: reportPeriodFilename(data.sheets), downloadedAt, columns, summary, rows,
+    engine, period: reportPeriodFilename(data.sheets), downloadedAt, columns, summary, rows, totals,
     remainderFils, poolFils: toFils(pool), filename: reportPeriodFilename(data.sheets), bonusTotalFils,
   }
 }

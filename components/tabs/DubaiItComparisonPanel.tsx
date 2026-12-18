@@ -42,20 +42,26 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
   const relevant = results.map(person => {
     const source = sheet.staff.find(p => p.name === person.name)
     const cells = source?.dubaiItCells ?? []
-    const pending = cells.filter(cell => cell.status === 'review' &&
+    const hasExplicitCount = source?.nonDiscountedDubaiItCount !== undefined
+    const explicitCount = source?.nonDiscountedDubaiItCount
+    const pending = hasExplicitCount ? [] : cells.filter(cell => cell.status === 'review' &&
       !Object.prototype.hasOwnProperty.call(verified, cellKey(person.name, cell.sourceSheet ?? sheet.sheetName, cell.address)))
-    const count = cells.reduce((sum, cell) => sum + (cell.status === 'verified' ?
-      cell.detected : (verified[cellKey(person.name, cell.sourceSheet ?? sheet.sheetName, cell.address)] ?? 0)), 0)
+    const count = hasExplicitCount
+      ? (explicitCount ?? 0)
+      : cells.reduce((sum, cell) => sum + (cell.status === 'verified' ?
+        cell.detected : (verified[cellKey(person.name, cell.sourceSheet ?? sheet.sheetName, cell.address)] ?? 0)), 0)
+    const countMissing = hasExplicitCount && explicitCount == null
     const inference = joinersByName.get(person.name)
     const eligibility = inference?.status === 'existing' ? inference.daysInMonth : eligibleConfirmed[person.name]
     const discountedCount = cells.reduce((sum, cell) =>
       sum + countDiscountedDubaiIt(cell, sheet.sheetName), 0)
-    return { person, cells, count, discountedCount, pending, inference, eligibility }
+    return { person, cells, count, countMissing, hasExplicitCount, discountedCount, pending, inference, eligibility }
   })
   const pendingCells = relevant.flatMap(({person,pending}) => pending.map(cell => ({person,cell})))
   const unconfirmedEligibility = relevant.filter(p => p.eligibility === undefined)
   const unconfirmedRoster = relevant.filter(p => !p.inference || (p.inference.status !== 'existing' && p.inference.status !== 'potential-new-joiner'))
-  const isVerified = pendingCells.length === 0
+  const missingExplicitCounts = relevant.filter(p => p.countMissing)
+  const isVerified = pendingCells.length === 0 && missingExplicitCounts.length === 0
   const teamEligibleDaysVerified = unconfirmedEligibility.length === 0
   const preview = isVerified && teamEligibleDaysVerified && unconfirmedRoster.length === 0 ? previewScrooge({
     teamTarget: calculation.target,
@@ -70,7 +76,7 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
   const evidence = {
     preview,
     engine: selectedEngine,
-    counts: Object.fromEntries(relevant.map(p => [p.person.name, p.pending.length ? null : p.count])) as Record<string, number | null>,
+    counts: Object.fromEntries(relevant.map(p => [p.person.name, p.pending.length || p.countMissing ? null : p.count])) as Record<string, number | null>,
     discountedCounts: Object.fromEntries(relevant.map(p => [p.person.name, p.pending.length ? null : p.discountedCount])) as Record<string, number | null>,
     bonusAed,
   }
@@ -106,9 +112,11 @@ export function DubaiItComparisonPanel({ sheet, workbookSheets, results, calcula
     <section className="card" aria-label="Scrooge input verification" style={{marginBottom:'24px',padding:'18px'}}>
       <h3 style={{fontWeight:700,marginBottom:8}}>Dubai It · Scrooge Verification</h3>
       <p style={{fontSize:13,marginBottom:10}}>
+        {relevant.some(p => p.hasExplicitCount) ? 'Using the staff-entered Dubai IT column as the non-discounted package count. ' : ''}
         Dubai It verification: <strong>{pendingCells.length} unreviewed sales cells</strong>. Joining eligibility:
         <strong> {unconfirmedEligibility.length} unconfirmed staff</strong>.
       </p>
+      {missingExplicitCounts.length > 0 && <p role="alert" style={{fontSize:12,color:'var(--warning)',marginBottom:10}}>Missing or invalid Dubai IT count for: {missingExplicitCounts.map(p=>p.person.name).join(', ')}. Enter a whole number in the workbook (use 0 if none) and re-upload.</p>}
       {inputError && <p role="alert" style={{color:'var(--error)',marginBottom:10}}>{inputError}</p>}
       {pendingCells.length > 0 && (
         <details style={{marginBottom:14}} open>

@@ -151,3 +151,77 @@ test('manual cutoff only affects the newest sheet in a multi-month workbook', ()
   assert.equal(oct.lastReportedDay, 3)
   assert.equal(oct.staff[0].workingDays, 3)
 })
+
+
+test('explicit Dubai IT count column is parsed as staff-entered non-discounted counts', () => {
+  const workbook = buildWorkbook([
+    ['TARGET', 200],
+    [],
+    [null, null, null, 1, 2, 'Nov 26 Ttl', 'Dubai IT'],
+    ['Example A AE01-227', 'Count of Packages', null, 1, 1, 2, 2],
+    [null, 'Count of Clients', null, 3, 2, 5, null],
+    [null, 'Sum of Sales', null, 20000, 30000, 50000, null],
+    ['Example B AE02-138', 'Count of Packages', null, 1, 1, 2, 0],
+    [null, 'Count of Clients', null, 1, 1, 2, null],
+    [null, 'Sum of Sales', null, 10000, 15000, 25000, null],
+    ['Grand totals'],
+  ])
+  const [month] = parseExcelWorkbook(workbook, XLSX)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, 2)
+  assert.equal(month.staff[1].nonDiscountedDubaiItCount, 0)
+})
+
+test('Dec 26 Dubai IT column reconciles its AED 10,000 sales amount separately from daily sales', () => {
+  const header = Array(21).fill(null)
+  header[16] = 'Nov 26 Ttl'
+  header[18] = 'DUBAI IT'
+  header[19] = 1
+  header[20] = 2
+  const packages = Array(21).fill(null)
+  packages[0] = 'Example A AE01-227'
+  packages[1] = 'Count of Packages'
+  packages[16] = 3
+  packages[18] = 1
+  packages[19] = 1
+  packages[20] = 1
+  const clients = Array(21).fill(null)
+  clients[1] = 'Count of Clients'
+  clients[16] = 2
+  const sales = Array(21).fill(null)
+  sales[1] = 'Sales Ttl'
+  sales[16] = 30000
+  sales[18] = 10000
+  sales[19] = 20000
+  sales[20] = 0
+
+  const workbook = buildWorkbook([
+    ['TARGET', 200],
+    [],
+    header,
+    packages,
+    clients,
+    sales,
+    ['Grand totals'],
+  ])
+  const [month] = parseExcelWorkbook(workbook, XLSX)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, 1)
+  assert.equal(month.staff[0].sales, 30000)
+  assert.deepEqual(month.staff[0].daily?.map(day => day.sales), [20000, 0])
+  assert.ok(!(month.staff[0].dubaiItCells ?? []).some(cell => cell.address === 'MONTH_TOTAL'))
+})
+
+test('blank or invalid explicit Dubai IT counts are not silently treated as zero', () => {
+  const workbook = buildWorkbook([
+    ['TARGET', 100], [],
+    [null, null, null, 1, 'Nov 26 Ttl', 'Dubai IT'],
+    ['A AE01-227', 'Count of Packages', null, 2, 2, null],
+    [null, 'Sum of Sales', null, 20000, 20000, null],
+    ['B AE02-138', 'Count of Packages', null, 1, 1, -1],
+    [null, 'Sum of Sales', null, 10000, 10000, null],
+    ['Grand totals'],
+  ])
+  const [month] = parseExcelWorkbook(workbook, XLSX)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, null)
+  assert.equal(month.staff[1].nonDiscountedDubaiItCount, null)
+  assert.equal(month.warnings?.filter(w => w.includes('Dubai IT count')).length, 2)
+})

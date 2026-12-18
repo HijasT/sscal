@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [15.3.0]
+
+### Added
+- Added a reconciled TOTAL row to the downloadable staff incentive table, summing each numeric column including Dubai IT counts and bonuses.
+- Kept average sales, packages and converted clients per person visible in the stats cards.
+
+### Improved
+- Polished PDF and XLSX exports with clear report headings, period and download metadata, structured summary/staff tables, readable table styling, repeat headers, totals and print layout.
+
+
+## [15.2.17]
+
+### Added
+- Display the complete downloaded-report summary as on-screen stats cards, using the same verified summary data as PDF and XLSX exports.
+
+
 ## [15.2.16]
 
 ### Fixed

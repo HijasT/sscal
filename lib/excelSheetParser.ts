@@ -73,6 +73,20 @@ export function extractStaffFromSheet(
     console.warn(`No total column for ${sheetName}; summing daily columns instead`)
   }
 
+  // Explicit staff-entered non-discounted Dubai IT count column, when present.
+  // It is distinct from the daily sales formula inspection and is the primary
+  // count source for the new workbook format.
+  let explicitDubaiItCol = -1
+  for (let col = 0; col <= range.e.c; col++) {
+    const value = worksheet[XLSX.utils.encode_cell({ r: 2, c: col })]?.v
+    const header = String(value ?? '').trim().toLowerCase().replace(/[()_\-]+/g, ' ').replace(/\s+/g, ' ')
+    if (/^dubai\s*it(?:\s+non\s+discounted)?$/.test(header) ||
+        /^non\s+discounted\s+dubai\s*it$/.test(header)) {
+      explicitDubaiItCol = col
+      break
+    }
+  }
+
   // Build list of genuine daily columns.
   //
   // Excel stores day-of-month headers in several ways depending on how the
@@ -209,6 +223,26 @@ export function extractStaffFromSheet(
         const sales    = readTotal(row - 1 + salesRowOffset, `${who} (sales)`)
         const clients  = hasClientsRow ? readTotal(row, `${who} (clients)`) : 0
 
+        let nonDiscountedDubaiItCount: number | null | undefined
+        if (explicitDubaiItCol !== -1) {
+          const countCell = worksheet[XLSX.utils.encode_cell({ r: row - 1, c: explicitDubaiItCol })]
+          const rawCount = countCell?.v
+          if (rawCount == null || String(rawCount).trim() === '') {
+            nonDiscountedDubaiItCount = null
+            warnings.push(`${sheetName}: ${who} has no value in the Dubai IT count column; enter 0 if none.`)
+          } else {
+            const parsedCount = typeof rawCount === 'number' ? rawCount : Number(String(rawCount).replaceAll(',', '').trim())
+            if (!Number.isSafeInteger(parsedCount) || parsedCount < 0 ||
+                parsedCount * 10000 > sales + 0.005) {
+              nonDiscountedDubaiItCount = null
+              warnings.push(`${sheetName}: ${who} has an invalid Dubai IT count; enter a whole number that does not exceed recorded sales.`)
+            } else {
+              nonDiscountedDubaiItCount = parsedCount
+            }
+          }
+        }
+
+
         // Count working days over genuine day columns only.
         // Numeric zero is a valid day worked; blank attendance is resolved
         // after the sheet-wide last-reported-day cutoff is known.
@@ -240,14 +274,25 @@ export function extractStaffFromSheet(
           })
         }
 
-        // A precomputed total that does not reconcile to inspected daily values
-        // cannot justify a zero Dubai It count. Require explicit review.
+        // In the Dec-26 workbook format, column S is a dedicated Dubai IT
+        // column. The package row stores the staff-entered non-discounted count;
+        // the Sales Ttl row stores AED 10,000 per package. Monthly totals sum
+        // column S plus the daily columns, while daily inspection starts at T.
+        // Include that declared amount in reconciliation to avoid false review
+        // flags, but never infer a count when the explicit cell is blank/invalid.
         const inspectedSales = dubaiItCells.reduce((sum, item) => sum + item.sales, 0)
-        if (sales > 0 && Math.abs(inspectedSales - sales) > 0.011) {
+        const declaredDubaiItSales =
+          explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount != null
+            ? nonDiscountedDubaiItCount * 10000
+            : 0
+        const reconciledSales = inspectedSales + declaredDubaiItSales
+        if (sales > 0 && Math.abs(reconciledSales - sales) > 0.011) {
           dubaiItCells.push({
-            day: 0, address: 'MONTH_TOTAL', sales: Math.max(0, sales - inspectedSales),
+            day: 0, address: 'MONTH_TOTAL', sales: Math.max(0, sales - reconciledSales),
             detected: 0, status: 'review',
-            reason: 'Monthly sales total differs from inspected positive daily entries; verify missing/unexplained revenue',
+            reason: explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount == null
+              ? 'Monthly sales total cannot be reconciled because the explicit Dubai IT count is blank or invalid; verify the count'
+              : 'Monthly sales total differs from inspected daily sales plus declared Dubai IT sales; verify missing/unexplained revenue',
           })
         }
 
@@ -264,6 +309,7 @@ export function extractStaffFromSheet(
           workingDays,
           daily,
           dubaiItCells,
+          ...(explicitDubaiItCol !== -1 ? { nonDiscountedDubaiItCount } : {}),
           firstExplicitWorkedDay,
         }
 
