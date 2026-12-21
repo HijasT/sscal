@@ -210,7 +210,7 @@ test('Dec 26 Dubai IT column reconciles its AED 10,000 sales amount separately f
   assert.ok(!(month.staff[0].dubaiItCells ?? []).some(cell => cell.address === 'MONTH_TOTAL'))
 })
 
-test('blank or invalid explicit Dubai IT counts are not silently treated as zero', () => {
+test('blank explicit Dubai IT counts mean zero; invalid nonblank counts remain blocked', () => {
   const workbook = buildWorkbook([
     ['TARGET', 100], [],
     [null, null, null, 1, 'Nov 26 Ttl', 'Dubai IT'],
@@ -221,7 +221,7 @@ test('blank or invalid explicit Dubai IT counts are not silently treated as zero
     ['Grand totals'],
   ])
   const [month] = parseExcelWorkbook(workbook, XLSX)
-  assert.equal(month.staff[0].nonDiscountedDubaiItCount, null)
+  assert.equal(month.staff[0].nonDiscountedDubaiItCount, 0)
   assert.equal(month.staff[1].nonDiscountedDubaiItCount, null)
-  assert.equal(month.warnings?.filter(w => w.includes('Dubai IT count')).length, 2)
+  assert.equal(month.warnings?.filter(w => w.includes('Dubai IT count')).length, 1)
 })

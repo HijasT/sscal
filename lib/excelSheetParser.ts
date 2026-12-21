@@ -228,8 +228,8 @@ export function extractStaffFromSheet(
           const countCell = worksheet[XLSX.utils.encode_cell({ r: row - 1, c: explicitDubaiItCol })]
           const rawCount = countCell?.v
           if (rawCount == null || String(rawCount).trim() === '') {
-            nonDiscountedDubaiItCount = null
-            warnings.push(`${sheetName}: ${who} has no value in the Dubai IT count column; enter 0 if none.`)
+            // The workbook SOP defines a blank explicit Dubai IT count as zero.
+            nonDiscountedDubaiItCount = 0
           } else {
             const parsedCount = typeof rawCount === 'number' ? rawCount : Number(String(rawCount).replaceAll(',', '').trim())
             if (!Number.isSafeInteger(parsedCount) || parsedCount < 0 ||
@@ -279,7 +279,7 @@ export function extractStaffFromSheet(
         // the Sales Ttl row stores AED 10,000 per package. Monthly totals sum
         // column S plus the daily columns, while daily inspection starts at T.
         // Include that declared amount in reconciliation to avoid false review
-        // flags, but never infer a count when the explicit cell is blank/invalid.
+        // flags, and blank explicit counts are treated as zero; invalid values remain unresolved.
         const inspectedSales = dubaiItCells.reduce((sum, item) => sum + item.sales, 0)
         const declaredDubaiItSales =
           explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount != null
@@ -291,7 +291,7 @@ export function extractStaffFromSheet(
             day: 0, address: 'MONTH_TOTAL', sales: Math.max(0, sales - reconciledSales),
             detected: 0, status: 'review',
             reason: explicitDubaiItCol !== -1 && nonDiscountedDubaiItCount == null
-              ? 'Monthly sales total cannot be reconciled because the explicit Dubai IT count is blank or invalid; verify the count'
+              ? 'Monthly sales total cannot be reconciled because the explicit Dubai IT count is invalid; verify the count'
               : 'Monthly sales total differs from inspected daily sales plus declared Dubai IT sales; verify missing/unexplained revenue',
           })
         }
