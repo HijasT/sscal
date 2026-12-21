@@ -228,8 +228,8 @@ export function extractStaffFromSheet(
           const countCell = worksheet[XLSX.utils.encode_cell({ r: row - 1, c: explicitDubaiItCol })]
           const rawCount = countCell?.v
           if (rawCount == null || String(rawCount).trim() === '') {
-            nonDiscountedDubaiItCount = null
-            warnings.push(`${sheetName}: ${who} has no value in the Dubai IT count column; enter 0 if none.`)
+            // The workbook SOP defines a blank explicit Dubai IT count as zero.
+            nonDiscountedDubaiItCount = 0
           } else {
             const parsedCount = typeof rawCount === 'number' ? rawCount : Number(String(rawCount).replaceAll(',', '').trim())
             if (!Number.isSafeInteger(parsedCount) || parsedCount < 0 ||
