@@ -388,3 +388,46 @@ body:has(.km-shell) .aura {
 
 .km-beta-pill{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.35px;white-space:nowrap}
 @media(max-width:560px){.km-beta-pill{font-size:8px;padding:4px 6px}.km-top-actions{gap:5px}}
+
+
+/* Beta 6 — grouped monthly bars, compact KPI cards, responsive navigation and theme controls. */
+.km-overview-chart-columns{justify-content:space-between;gap:clamp(8px,1.5vw,20px)}
+.km-overview-chart-column{flex:1 1 0}
+.km-overview-chart-bars{width:min(100%,42px);gap:3px;justify-content:center}
+.km-overview-chart-bars i,.km-overview-chart-bars b{flex:0 1 16px;width:16px;max-width:16px}
+.km-overview-chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.km-overview-chart-foot>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.km-overview-chart-foot b{font-size:11px}
+.km-overview-chart-foot strong{margin-left:0;white-space:nowrap}
+.km-icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;padding:0;line-height:1}
+.km-icon-btn svg{display:block;width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none}
+.km-top-actions{align-items:center}
+@media(max-width:800px){
+  .km-shell{display:flex;flex-direction:column}
+  .km-sidebar{width:100%;min-height:0;height:auto;flex:none;padding:12px 14px 8px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
+  .km-brand{padding:0 4px 8px}
+  .km-brand-mark{width:30px;height:30px;font-size:20px}
+  .km-brand strong{font-size:17px}
+  .km-brand small{font-size:8px}
+  .km-sidebar>.km-nav-group{display:contents}
+  .km-sidebar>.km-nav-group>p{display:none}
+  .km-sidebar>.km-nav-group button{width:auto;min-width:max-content;height:38px;padding:0 11px;margin:0;gap:7px;font-size:11px}
+  .km-sidebar{display:flex;flex-direction:row;align-items:center;overflow-x:auto;overscroll-behavior-x:contain}
+  .km-sidebar>.km-nav-group{display:flex;flex:0 0 auto;align-items:center;margin:0}
+  .km-sidebar>.km-nav-group>p{display:none}
+  .km-sidebar-bottom,.km-workspace{display:none}
+  .km-main{width:100%;max-width:100%;min-width:0}
+  .km-topbar{height:auto;min-height:56px;padding:9px 14px}
+  .km-content{padding:24px 18px 18px}
+}
+@media(max-width:560px){
+  .km-sidebar{padding:9px 10px 7px;gap:6px}
+  .km-brand{padding:0 3px 5px}
+  .km-brand>div:last-child{display:none}
+  .km-sidebar>.km-nav-group button{height:35px;padding:0 9px;font-size:10px;gap:5px}
+  .km-nav-icon{width:15px;font-size:14px}
+  .km-top-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .km-topbar-spacer{display:none}
+  .km-overview-chart-foot{flex-wrap:wrap;justify-content:flex-start}
+  .km-overview-chart-foot strong{margin-left:auto}
+}
