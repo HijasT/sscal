@@ -1,5 +1,5 @@
 'use client'
-import { BETA_VERSION } from '@/lib/config'
+import { APP_VERSION, BETA_VERSION } from '@/lib/config'
 export function AboutTab() {
   return (
     <section className="card">
