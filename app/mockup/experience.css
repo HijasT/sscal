@@ -1,0 +1,195 @@
+/* Kleon v16 — live module experience. Scoped to /new so the legacy homepage is untouched. */
+.km-shell{
+  --bg-primary:#f7f8fb;--bg-secondary:#f1f3f8;--bg-tertiary:#f3f5f9;--bg-card:#fff;
+  --surface:#fff;--surface-hover:#f6f7fb;--accent-primary:#635bce;--accent-secondary:#5148b7;
+  --accent-tertiary:#423a9a;--accent-soft:#f0efff;--text-primary:#1d2433;--text-secondary:#566074;
+  --text-muted:#7b8496;--border-color:#e5e8f0;--success:#16866b;--warning:#b7791f;
+  --error:#c44f5d;--shadow-sm:0 2px 8px rgba(31,41,67,.04);--shadow-md:0 10px 28px rgba(31,41,67,.07);
+}
+.km-live-content{width:100%;max-width:1480px}
+.km-live-content .km-page-heading{align-items:flex-end;margin-bottom:28px}
+.km-live-content .km-page-heading h1{letter-spacing:-.045em}
+.km-live-content .km-page-heading p{max-width:680px}
+
+/* Overview — equal-height launch cards with a stable three-part grid. */
+.km-overview-v16{display:grid;gap:22px}
+.km-overview-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 32px;border:1px solid #e5e7f2;border-radius:18px;background:linear-gradient(115deg,#fff 0%,#f4f3ff 100%);box-shadow:0 8px 24px rgba(43,45,90,.045)}
+.km-overview-welcome>div{min-width:0}
+.km-overview-welcome h2{margin:8px 0 7px;font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.045em;color:#20243a}
+.km-overview-welcome p{max-width:660px;color:#68718a;font-size:14px;line-height:1.7}
+.km-overview-kicker{font-size:10px;font-weight:800;letter-spacing:.15em;color:#635bce}
+.km-overview-status{display:inline-flex;align-items:center;gap:8px;flex:none;padding:9px 12px;border:1px solid #d8e9e2;border-radius:999px;background:#f4fbf7;color:#26765e;font-size:10px;font-weight:800;letter-spacing:.06em}
+.km-overview-status i,.km-overview-privacy-foot i{width:7px;height:7px;border-radius:50%;background:#25a477;display:inline-block}
+.km-overview-section-head{display:flex;align-items:flex-end;justify-content:space-between}
+.km-overview-section-head h2{font-size:17px;letter-spacing:-.02em;color:#22283a}
+.km-overview-section-head p{margin-top:3px;color:#7b8496;font-size:12px}
+.km-overview-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:18px}
+.km-overview-module{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;gap:12px 17px;width:100%;height:100%;min-height:214px;padding:25px;text-align:left;border:1px solid #e3e6ef;border-radius:16px;background:#fff;color:#20263a;box-shadow:0 5px 18px rgba(31,41,67,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.km-overview-module:hover{transform:translateY(-3px);border-color:#c8c3ef;box-shadow:0 12px 28px rgba(55,49,120,.10)}
+.km-overview-module-primary{background:linear-gradient(145deg,#fff 0%,#f5f4ff 100%)}
+.km-overview-module-icon{grid-column:1;grid-row:1/3;width:48px;height:48px;border-radius:13px;background:#efedff;color:#6259c8;font-size:23px;display:grid;place-items:center}
+.km-overview-module-icon-alt{background:#eaf6f1;color:#16866b}
+.km-overview-module-copy{grid-column:2;grid-row:1/3;display:grid;align-content:start;gap:8px;min-width:0}
+.km-overview-module-copy small{font-size:9px;letter-spacing:.12em;font-weight:800;color:#81899c}
+.km-overview-module-copy b{font-size:18px;line-height:1.25;letter-spacing:-.025em;color:#242a3d}
+.km-overview-module-copy>span{font-size:13px;line-height:1.65;color:#69738a;max-width:54ch}
+.km-overview-module>strong{grid-column:2;grid-row:3;align-self:end;justify-self:start;white-space:nowrap;font-size:12px;font-weight:800;color:#6259c8}
+.km-overview-module>strong i{font-style:normal;margin-left:7px}
+.km-overview-lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:18px;align-items:stretch}
+.km-overview-empty-state,.km-live-privacy-panel{min-width:0;padding:22px;border:1px solid #e5e8f0;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(31,41,67,.035)}
+.km-overview-empty-state{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px}
+.km-overview-empty-icon{width:42px;height:42px;border-radius:12px;background:#f2f3f8;color:#68718a;display:grid;place-items:center;font-size:20px}
+.km-overview-empty-state small{font-size:9px;letter-spacing:.12em;font-weight:800;color:#8a92a4}
+.km-overview-empty-state b{display:block;margin-top:4px;font-size:14px;color:#252b3e}
+.km-overview-empty-state p{margin-top:5px;font-size:11px;line-height:1.6;color:#778196}
+.km-overview-empty-state>button{align-self:center;padding:10px 13px;border:0;border-radius:9px;background:#635bce;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.km-live-privacy-panel{background:linear-gradient(145deg,#f7fcf9,#f0f8f4);border-color:#dcefe6;color:#245a4b}
+.km-live-privacy-panel p{margin:8px 0 12px;color:#58796f;font-size:12px;line-height:1.7}
+.km-overview-privacy-title{display:flex;align-items:center;gap:8px;color:#245a4b}
+.km-overview-privacy-title b{font-size:13px}
+.km-live-privacy-panel .km-overview-privacy-foot{display:inline-flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.1em;font-weight:800;color:#16866b}
+
+/* Incentive Reports — hierarchy for upload, controls, calculations and results. */
+.km-live-content .km-live-mode-switch{display:inline-flex;gap:4px;padding:4px;margin:0 0 20px;border:1px solid #e2e5ee;border-radius:11px;background:#eef0f6}
+.km-live-content .km-live-mode-switch button{min-height:38px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:#70798e;font-size:12px;font-weight:700}
+.km-live-content .km-live-mode-switch button[aria-pressed=true]{background:#fff;color:#5148b7;box-shadow:0 2px 7px rgba(31,41,67,.10)}
+.km-live-content .card:has(.bulk-stealth-heading),.km-live-content .card:has(#individual-incentive-engine){padding:24px;border:1px solid #e4e7ef;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(31,41,67,.045);overflow:visible}
+.km-live-content .card:has(.bulk-stealth-heading)>.card-header,.km-live-content .card:has(#individual-incentive-engine)>.card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid #edf0f5}
+.km-live-content .card .card-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.025em;color:#252b3e}
+.km-live-content .card .card-description{margin-top:5px;color:#7b8496;font-size:12px;line-height:1.6}
+.km-live-content .bulk-stealth-heading{border:0;background:transparent;color:inherit;font:inherit;font-weight:800}
+.km-live-content .card:has(.bulk-stealth-heading)>.card-header+div{padding:25px!important;margin-bottom:22px!important;border:1px dashed #c7cce0!important;border-radius:14px!important;background:linear-gradient(145deg,#fafaff,#f4f5fb)!important}
+.km-live-content .card:has(.bulk-stealth-heading)>.card-header+div h3{font-size:14px!important;font-weight:800!important;color:#5148b7!important}
+.km-live-content .file-input-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:0;border-radius:9px;background:#635bce;color:#fff;font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(99,91,206,.18)}
+.km-live-content .file-input-btn:hover{background:#5148b7}
+.km-live-content .card:has(.bulk-stealth-heading)>.card-header+div>div{border-color:#e3e6ef!important;border-radius:10px!important;background:#fff!important}
+.km-live-content .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 14px}
+.km-live-content .form-group{min-width:0;margin-bottom:14px}
+.km-live-content .form-group label{display:block;margin-bottom:7px;color:#59647a;font-size:11px;font-weight:800;letter-spacing:.015em}
+.km-live-content .form-group input,.km-live-content .form-group select{width:100%;min-height:43px;padding:0 12px;border:1px solid #dce1eb;border-radius:9px;background:#fff;color:#273047;font-size:13px}
+.km-live-content .form-group input:focus,.km-live-content .form-group select:focus{outline:0;border-color:#8179dc;box-shadow:0 0 0 3px rgba(99,91,206,.11)}
+.km-live-content .slider-section{padding:17px 18px;border:1px solid #e7e9f1;border-radius:12px;background:#f8f9fc}
+.km-live-content .slider-label{color:#3d465d;font-size:12px;font-weight:800}
+.km-live-content .slider-badge{padding:5px 9px;border-radius:7px;font-size:10px;font-weight:800}
+.km-live-content .btn.btn-primary,.km-live-content .file-input-btn{border-radius:9px}
+.km-live-content .btn.btn-primary{min-height:44px;font-weight:800}
+.km-live-content .results-panel{margin-top:22px;padding:20px;border:1px solid #e4e7ef;border-radius:14px;background:#fafbfe}
+.km-live-content .results-header{margin-bottom:15px;font-size:13px;font-weight:800;color:#343c52}
+.km-live-content .results-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.km-live-content .result-card,.km-live-content .stat-card{min-width:0;padding:16px;border:1px solid #e6e9f1;border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(31,41,67,.025)}
+.km-live-content .result-label,.km-live-content .stat-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8991a3}
+.km-live-content .result-value,.km-live-content .stat-value{margin-top:7px;color:#252b3e;font-size:19px;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
+.km-live-content .breakdown-section{margin-top:16px;padding:17px;border:1px solid #e6e9f1;border-radius:11px;background:#fff}
+.km-live-content .breakdown-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #edf0f5}
+.km-live-content .breakdown-row:last-child{border-bottom:0}
+.km-live-content .total-row{margin-top:5px;padding-top:14px;border-top:1px solid #dfe3ed;font-weight:800}
+.km-live-content .bulk-subtabs{display:flex;gap:6px;padding:5px;border:1px solid #e4e7ef;border-radius:11px;background:#f3f5f9}
+.km-live-content .bulk-subtabs button{min-height:37px;padding:0 15px;border:0;border-radius:8px;background:transparent;color:#6c7589;font-size:12px;font-weight:700}
+.km-live-content .bulk-subtabs button[aria-selected=true]{background:#fff;color:#5148b7;box-shadow:0 2px 7px rgba(31,41,67,.08)}
+.km-live-content .summary-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px}
+.km-live-content .stat-card{padding:15px}
+.km-live-content .rank-table-scroll{border:1px solid #e5e8f0;border-radius:12px;background:#fff}
+.km-live-content .rank-table-scroll table{font-size:11px}
+.km-live-content .rank-table-scroll th{position:sticky;top:0;z-index:2;background:#f4f5fa!important;color:#606a80!important;font-size:10px!important;font-weight:800!important;letter-spacing:.035em;text-transform:uppercase}
+.km-live-content .rank-table-scroll td,.km-live-content .rank-table-scroll th{border-color:#e9ecf2!important}
+.km-live-content .center-rank-summary{margin:12px 0;padding:10px 13px;border-radius:9px;background:#f3f5fa;color:#68738a;font-size:11px}
+.km-live-content .bulk-projection{padding:18px;border:1px solid #e3e7ef;border-radius:13px;background:#fff}
+
+/* Sale Assistant — editorial workspace with distinct selection, recommendation and catalogue zones. */
+.km-shell .km-live-assistant .sa{
+  --sa-sunk:#f5f6fa;--sa-card:#fff;--sa-hairline:#e4e7ef;--sa-control:#c8ceda;
+  --sa-ink:#20263a;--sa-ink-soft:#58637a;--sa-ink-muted:#7b8496;--sa-violet:#635bce;
+  --sa-violet-deep:#5148b7;--sa-violet-text:#5148b7;--sa-violet-wash:#f0efff;
+  --sa-green:#16866b;--sa-ochre:#a66a16;--sa-ochre-wash:#fff7e9;--sa-brick:#bd4b5b;--sa-brick-wash:#fff0f1;
+  --sa-tone-a:#69758b;--sa-tone-b:#39836c;--sa-tone-c:#596fb4;--sa-tone-d:#a36b3e;--sa-tone-e:#82639a;
+  display:grid;gap:19px;color:var(--sa-ink);font-size:14px
+}
+.km-live-assistant>.card{overflow:visible;padding:0;border:1px solid #e3e7ef;border-radius:16px;background:#fff;box-shadow:0 7px 24px rgba(31,41,67,.045)}
+.km-live-assistant>.card>.card-header{padding:22px 25px;border-bottom:1px solid #edf0f5}
+.km-live-assistant>.card>.card-header .card-title{font-size:17px;font-weight:800;letter-spacing:-.025em}
+.km-live-assistant .sa{padding:20px 24px 24px}
+.km-live-assistant .sa-notice{padding:13px 16px;border:1px solid #e4e7ef;border-radius:11px;background:#f7f8fc;color:#68738a;font-size:12px;line-height:1.65}
+.km-live-assistant .sa-ladder{overflow:hidden;border:1px solid #e1e5ef;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(31,41,67,.035)}
+.km-live-assistant .sa-ladder>summary{padding:0 20px}
+.km-live-assistant .sa-disclosure{min-height:62px;font-size:13px}
+.km-live-assistant .sa-ladder-sum{gap:8px 20px}
+.km-live-assistant .sa-ladder-body{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.km-live-assistant .sa-col{padding:22px;gap:17px}
+.km-live-assistant .sa-col+.sa-col{border-left:1px solid #e7eaf1;background:#fbfbfe}
+.km-live-assistant .sa-subhead{font-size:12px;font-weight:800;letter-spacing:.025em}
+.km-live-assistant .sa-suggest{padding:18px;border:1px solid #d9d5fa;border-radius:12px;background:linear-gradient(145deg,#f8f7ff,#f0efff)}
+.km-live-assistant .sa-suggest-name{font-size:16px;color:#302b63}
+.km-live-assistant .sa-suggest-price{font-size:18px;color:#302b63}
+.km-live-assistant .sa-btn{min-height:42px;border-radius:9px;font-size:12px;font-weight:800}
+.km-live-assistant .sa-btn-primary{background:#635bce;color:#fff}
+.km-live-assistant .sa-btn-primary:hover{background:#5148b7}
+.km-live-assistant .sa-btn-secondary{border-color:#d5d9e4;background:#fff;color:#4c566d}
+.km-live-assistant .sa-btn-secondary:hover{border-color:#8e87dc;background:#f7f6ff}
+.km-live-assistant .sa-btn-quiet{color:#5b54b6}
+.km-live-assistant .sa-line{padding:0 0 15px;border-bottom:1px solid #edf0f5}
+.km-live-assistant .sa-line-name{font-size:13px;font-weight:700}
+.km-live-assistant .sa-line-price{font-size:13px}
+.km-live-assistant .sa-disc{gap:8px}
+.km-live-assistant .sa input.sa-input,.km-live-assistant .sa select.sa-select{min-height:43px;border:1px solid #d7dce7;border-radius:9px;background:#fff;color:#273047;font-size:13px}
+.km-live-assistant .sa input.sa-input:focus,.km-live-assistant .sa select.sa-select:focus{border-color:#8179dc;box-shadow:0 0 0 3px rgba(99,91,206,.10)}
+.km-live-assistant .sa-compare{padding:14px 18px;background:#f5f6fa;border-top:1px solid #e6e9f0}
+.km-live-assistant .sa-find{gap:12px;padding:14px 0 16px;background:transparent;border-bottom:1px solid #e6e9f0}
+.km-live-assistant .sa-find .sa-input{min-height:46px}
+.km-live-assistant .sa-chips{gap:7px}
+.km-live-assistant .sa-chip{min-height:34px;padding:0 13px;border-color:#d9deea;background:#fff;color:#647087;font-size:11px}
+.km-live-assistant .sa-chip[aria-pressed=true]{border-color:#b8b2ed;background:#f0efff;color:#5148b7}
+.km-live-assistant .sa-filters{padding:12px 14px;border:1px solid #e7eaf1;border-radius:11px;background:#fafbfe}
+.km-live-assistant .sa-checks{gap:8px 18px}
+.km-live-assistant .sa-cats{gap:24px}
+.km-live-assistant .sa-cat{gap:10px}
+.km-live-assistant .sa-cat>h3{padding:10px 0;border-bottom:1px solid #e7eaf1;background:#f7f8fb;color:#4b556c;font-size:13px}
+.km-live-assistant .sa-cat-dot{width:9px;height:9px}
+.km-live-assistant .sa-pkg{overflow:hidden;border:1px solid #e4e7ef;border-left:3px solid var(--c,#cbd1de);border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(31,41,67,.025);transition:border-color .15s ease,box-shadow .15s ease}
+.km-live-assistant .sa-pkg:hover,.km-live-assistant .sa-pkg.open{border-color:#c9c5ef;box-shadow:0 5px 15px rgba(61,54,139,.07)}
+.km-live-assistant .sa-pkg-head{min-height:64px;padding:12px 15px}
+.km-live-assistant .sa-pkg-name{font-size:13px;font-weight:800;color:#2d3449}
+.km-live-assistant .sa-pkg-meta{font-size:10px}
+.km-live-assistant .sa-pkg-price{font-size:13px;font-weight:800;color:#303750}
+.km-live-assistant .sa-pkg-detail{padding:18px;background:#fbfbfe;border-top:1px solid #edf0f5}
+.km-live-assistant .sa-marker{padding:5px 9px;border-radius:7px;background:#f3f5f9;border-color:#e4e7ef;color:#626e84;font-size:10px}
+.km-live-assistant .sa-warn{border-radius:10px}
+.km-live-assistant .sa-finder{border:1px solid #e2e6ef;border-radius:16px;box-shadow:0 24px 80px rgba(24,30,55,.24)}
+.km-live-assistant .sa-finder-head{padding:18px 20px;border-bottom:1px solid #e8ebf2}
+.km-live-assistant .sa-finder-search{padding:14px 20px}
+.km-live-assistant .sa-finder-body{padding:0 20px}
+.km-live-assistant .sa-finder-foot{padding:16px 20px;border-top:1px solid #e8ebf2;background:#fafbfe}
+.km-live-assistant .sa-ladder-fab{border-radius:11px;background:#5148b7;box-shadow:0 8px 24px rgba(47,41,120,.22)}
+
+/* Keep all controls and content usable on tablet and mobile. */
+@media(max-width:1050px){
+  .km-overview-lower{grid-template-columns:1fr}
+  .km-live-content .results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .km-overview-modules{grid-template-columns:1fr}
+  .km-overview-module{min-height:180px}
+  .km-live-assistant .sa-ladder-body{grid-template-columns:1fr}
+  .km-live-assistant .sa-col+.sa-col{border-left:0;border-top:1px solid #e7eaf1}
+}
+@media(max-width:640px){
+  .km-live-content .km-page-heading{align-items:flex-start;flex-direction:column}
+  .km-overview-welcome{align-items:flex-start;flex-direction:column;padding:23px}
+  .km-overview-module{grid-template-columns:40px minmax(0,1fr);min-height:0;padding:19px;gap:10px 13px}
+  .km-overview-module-icon{width:40px;height:40px}
+  .km-overview-module-copy b{font-size:16px}
+  .km-overview-module-copy>span{font-size:12px}
+  .km-overview-empty-state{grid-template-columns:38px minmax(0,1fr);padding:17px}
+  .km-overview-empty-icon{width:38px;height:38px}
+  .km-overview-empty-state>button{grid-column:2;justify-self:start}
+  .km-live-content .card:has(.bulk-stealth-heading),.km-live-content .card:has(#individual-incentive-engine){padding:16px}
+  .km-live-content .form-grid{grid-template-columns:1fr;gap:0}
+  .km-live-content .results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .km-live-content .km-live-mode-switch{display:grid;width:100%;grid-template-columns:1fr 1fr}
+  .km-live-content .km-live-mode-switch button{padding:0 8px;font-size:11px}
+  .km-live-assistant>.card>.card-header{padding:17px}
+  .km-live-assistant .sa{padding:14px}
+  .km-live-assistant .sa-col{padding:16px}
+  .km-live-assistant .sa-find{align-items:stretch;flex-direction:column}
+  .km-live-assistant .sa-compare-pick,.km-live-assistant .sa-compare-diff{grid-template-columns:1fr}
+  .km-live-content .km-live-footer{flex-direction:column}
+}
