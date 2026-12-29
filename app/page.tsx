@@ -174,9 +174,9 @@ export default function Home() {
                 {calcMode === 'bulk' ? <BulkTab modeSwitch={modeSwitch} /> : <IndividualTab modeSwitch={modeSwitch} />}
               </ErrorBoundary>
             )}
-            {screen === 'assistant' && <ErrorBoundary label="Sale Assistant"><SaleAssistantTab /></ErrorBoundary>}
-            {screen === 'settings' && <SettingsTab robotEnabled={robotEnabled} onToggleRobot={toggleRobot} />}
-            {screen === 'about' && <AboutTab />}
+            {screen === 'assistant' && <ErrorBoundary label="Sale Assistant"><div className="km-live-assistant"><SaleAssistantTab /></div></ErrorBoundary>}
+            {screen === 'settings' && <div className="km-live-settings"><SettingsTab robotEnabled={robotEnabled} onToggleRobot={toggleRobot} /></div>}
+            {screen === 'about' && <div className="km-live-about"><AboutTab /></div>}
 
             <footer className="km-live-footer"><span>kleon <b>v{APP_VERSION}</b></span><span>Local-first · Private · Offline capable</span></footer>
           </div>
