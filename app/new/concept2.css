@@ -219,3 +219,20 @@ body:has(.km-shell) .aura {
 .km-live-content .km-page-heading h1{font-size:30px;letter-spacing:-1.1px}
 .km-live-content .km-page-heading h1 span{font-weight:500;color:#798294}
 @media(max-width:800px){.km-overview-two-cards{grid-template-columns:1fr}.km-overview-two-cards .km-overview-module{min-height:190px}.km-overview-card-status{align-items:flex-start;flex-direction:column}}
+
+
+/* Beta 2 overview refinements */
+.km-topbar-spacer{min-width:1px;flex:1}
+.km-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 4px}
+.km-overview-stat{min-width:0;padding:17px 19px;border:1px solid var(--line);border-radius:11px;background:var(--panel);box-shadow:var(--shadow)}
+.km-overview-stat small{display:block;color:#8992a2;font-size:9px;font-weight:800;letter-spacing:1.15px}
+.km-overview-stat strong{display:block;margin:10px 0 4px;color:var(--ink);font:800 clamp(19px,2.2vw,27px) Manrope,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.km-overview-stat span{display:block;color:var(--muted);font-size:11px}
+.km-overview-two-cards .km-overview-module{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;align-items:start;gap:14px 16px;min-height:206px}
+.km-overview-two-cards .km-overview-module-icon{grid-column:1;grid-row:1;width:44px;height:44px}
+.km-overview-two-cards .km-overview-module-copy{grid-column:2;grid-row:1;min-width:0}
+.km-overview-two-cards .km-overview-module-copy small{line-height:1.45}
+.km-overview-two-cards .km-overview-module-copy>span{max-width:none;line-height:1.55}
+.km-overview-card-status{grid-column:1/-1;grid-row:2;align-self:end;margin-top:0;padding-top:14px}
+@media(max-width:1000px){.km-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.km-overview-stats{gap:9px}.km-overview-stat{padding:13px}.km-overview-stat strong{font-size:19px}.km-overview-two-cards .km-overview-module{grid-template-columns:38px minmax(0,1fr);padding:18px;gap:12px}.km-overview-two-cards .km-overview-module-icon{width:38px;height:38px}}
