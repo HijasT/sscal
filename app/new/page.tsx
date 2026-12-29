@@ -39,14 +39,13 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports }: { dashboard: Ov
   const money = (value: number) => new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(value)
   const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\\s+\\d{2,4}$/, ''), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
   const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
-  const bonusTotal = dashboard.results.reduce((sum, person) => sum + (person.nonDiscountedDubaiItCount ?? 0), 0)
   return (
     <div className="km-overview-dashboard">
       <div className="km-overview-kpis">
         <article className="km-overview-kpi"><div className="km-overview-kpi-label">TEAM SALES</div><strong>{money(data.teamSales)}</strong><small>{data.staffCount} team members included</small></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-label">TARGET ACHIEVEMENT</div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-label">INCENTIVE POOL</div><strong>{money(data.totalPool)}</strong><small>Across {data.staffCount} team members</small></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-label">DUBAI IT PACKAGES</div><strong>{bonusTotal}</strong><small>Recorded in the current calculation</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-label">CONVERTED CLIENTS</div><strong>{data.teamClients}</strong><small>Across all included team members</small></article>
       </div>
       <div className="km-overview-dashboard-grid">
         <section className="km-overview-panel km-overview-sales-chart">
