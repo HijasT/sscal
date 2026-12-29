@@ -84,7 +84,7 @@ export default function Home() {
     <>
       {robotEnabled && screen !== 'assistant' && <Robot />}
       <main className="km-shell">
-        <aside className="km-sidebar">
+        <aside className="km-sidebar" aria-label="Main navigation">
           <div className="km-brand">
             <div className="km-brand-mark">k</div>
             <div><strong>kleon</strong><small>SALES INTELLIGENCE</small></div>
