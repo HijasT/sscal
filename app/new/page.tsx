@@ -12,7 +12,7 @@ import { DataExpiryTimer } from '@/components/DataExpiryTimer'
 import { MessageModal } from '@/components/MessageModal'
 import { getFresh, purgeExpiredData } from '@/lib/storage'
 import { APP_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
-import { MoonIcon, SunIcon } from '@/components/icons'
+import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
@@ -21,8 +21,8 @@ type CalcMode = 'bulk' | 'individual'
 const navigation: { id: Screen; label: string; icon: string; group: string }[] = [
   { id: 'overview', label: 'Overview', icon: '◫', group: 'WORKSPACE' },
   { id: 'incentives', label: 'Incentive reports', icon: '▤', group: 'WORKSPACE' },
-  { id: 'assistant', label: 'Sale Assistant', icon: '✳', group: 'TOOLS' },
-  { id: 'settings', label: 'Settings', icon: '⚙', group: 'PREFERENCES' },
+  { id: 'assistant', label: 'Sale Assistant', icon: 'sparkles', group: 'TOOLS' },
+  { id: 'settings', label: 'Settings', icon: 'settings', group: 'PREFERENCES' },
   { id: 'about', label: 'About Kleon', icon: 'ⓘ', group: 'PREFERENCES' },
 ]
 
@@ -107,7 +107,7 @@ export default function Home() {
               <p>{group}</p>
               {navigation.filter(item => item.group === group).map(item => (
                 <button key={item.id} onClick={() => openScreen(item.id)} className={screen === item.id ? 'active' : ''}>
-                  <span className="km-nav-icon">{item.icon}</span>{item.label}
+                  <span className="km-nav-icon">{item.icon === 'sparkles' ? <SparklesIcon /> : item.icon === 'settings' ? <SettingsIcon /> : item.icon}</span>{item.label}
                   {item.id === 'incentives' && <span className="km-nav-dot" />}
                 </button>
               ))}
@@ -121,7 +121,7 @@ export default function Home() {
             </div>
             <div className="km-profile">
               <div className="km-profile-avatar">K</div>
-              <div><b>Personal workspace</b><small>Kleon v{APP_VERSION}</small></div>
+              <div><b>Personal workspace</b><small>Beta {APP_VERSION}</small></div>
             </div>
           </div>
         </aside>
@@ -171,7 +171,7 @@ export default function Home() {
                     </div>
                   </section>
                   <section className="km-overview-module">
-                    <span className="km-overview-module-icon km-overview-module-icon-alt">✳</span>
+                    <span className="km-overview-module-icon km-overview-module-icon-alt"><SparklesIcon /></span>
                     <span className="km-overview-module-copy">
                       <small>PACKAGE CATALOGUE & CUSTOMER QUOTES</small>
                       <b>Sales Assistant</b>
@@ -200,7 +200,7 @@ export default function Home() {
             {screen === 'settings' && <div className="km-live-settings"><SettingsTab robotEnabled={robotEnabled} onToggleRobot={toggleRobot} /></div>}
             {screen === 'about' && <div className="km-live-about"><AboutTab /></div>}
 
-            <footer className="km-live-footer"><span>kleon <b>v{APP_VERSION}</b></span><span>Local-first · Private · Offline capable</span></footer>
+            <footer className="km-live-footer"><span>kleon <b>BETA {APP_VERSION}</b></span><span>Local-first · Private · Offline capable</span></footer>
           </div>
         </section>
       </main>
