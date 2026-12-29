@@ -1,11 +1,11 @@
 'use client'
-import { APP_VERSION } from '@/lib/config'
+import { APP_VERSION, BETA_VERSION } from '@/lib/config'
 export function AboutTab() {
   return (
     <section className="card">
       <div style={{padding: '20px'}}>
         <h2 style={{color: 'var(--text-primary)', marginBottom: '12px', fontSize: '20px'}}>
-          {`Kleon v${APP_VERSION}`}
+          {`Kleon Beta ${BETA_VERSION}`}
         </h2>
         <p style={{color: 'var(--text-secondary)', marginBottom: '24px', lineHeight: '1.8'}}>
           Two tools in one. An incentive calculator that turns a month of team sales into each

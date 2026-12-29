@@ -195,3 +195,17 @@ export function extendExpiry(): void {
     }
   }
 }
+
+
+/** Immediately deletes all user-entered and uploaded data covered by the retention policy. */
+export function clearAllStoredData(): void {
+  for (const { kind, key } of EXPIRING_KEYS) {
+    try {
+      const store = area(kind)
+      store.removeItem(key)
+      store.removeItem(key + STAMP)
+    } catch {
+      /* storage unavailable */
+    }
+  }
+}

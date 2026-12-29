@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { DATA_RETENTION_MS } from '@/lib/config'
-import { extendExpiry, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
+import { clearAllStoredData, extendExpiry, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
 
 const WARN_MS = 60_000
 
@@ -53,6 +53,12 @@ export function DataExpiryTimer() {
 
   if (remaining === null) return null
 
+  const clearNow = () => {
+    clearAllStoredData()
+    infoRef.current?.close()
+    window.location.reload()
+  }
+
   const extend = () => {
     extendExpiry()
     dismissed.current = false
@@ -82,6 +88,9 @@ export function DataExpiryTimer() {
           <strong>Settings &rarr; Keep data on this device</strong>.
         </p>
         <div className="expiry-actions">
+          <button type="button" className="btn btn-secondary" onClick={clearNow}>
+            Clear now
+          </button>
           <button type="button" className="btn btn-primary" onClick={() => infoRef.current?.close()}>
             Got it
           </button>
