@@ -223,7 +223,7 @@ export default function Home() {
             <div className="km-top-actions">
               <span className="km-local"><i /> Local mode</span>
               <span className="km-beta-pill">Beta {BETA_VERSION}</span>
-              <span className="km-expiry"><DataExpiryTimer onOpenSettings={() => openScreen('settings')} /></span>
+              <span className="km-expiry"><DataExpiryTimer showPersistentStatus onOpenSettings={() => openScreen('settings')} /></span>
               <button className="km-icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
                 {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
               </button>
