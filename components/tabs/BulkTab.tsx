@@ -195,9 +195,10 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
         </div>
         <div className="km-upload-drop">
           <span className="km-upload-cloud">⇧</span>
-          <div><b>{isProcessing ? 'Reading workbook…' : excelData.length > 0 ? 'Workbook loaded successfully' : 'Excel workbook (.xlsx or .xls)'}</b><small>{isProcessing ? 'Please keep this tab open while the file is processed.' : 'Your file is processed locally in this browser. It is not uploaded to a server.'}</small></div>
-          <span className="km-file-state">{isProcessing ? 'WORKING' : excelData.length > 0 ? 'READY' : 'LOCAL ONLY'}</span>
+          <div><b>{isProcessing ? 'Reading workbook…' : excelData.length > 0 ? 'Workbook loaded successfully' : 'Excel workbook (.xlsx or .xls)'}</b><small>{isProcessing ? 'Please keep this tab open while the file is processed.' : excelData.length > 0 ? 'Saved in this browser until you clear it. The workbook is not sent to a server.' : 'Your file is processed locally in this browser. It is not uploaded to a server.'}</small></div>
+          <span className="km-file-state">{isProcessing ? 'WORKING' : excelData.length > 0 ? 'SAVED HERE' : 'LOCAL ONLY'}</span>
         </div>
+        {excelData.length > 0 && <div className="km-upload-persist-row"><span>Local test copy · retained until manually cleared</span><button type="button" onClick={clearTestWorkbook}>Clear workbook</button></div>}
         <div className="km-upload-help">
           <div><b>How to get the .xlsx file</b><ol><li>Open the Sales Tracker spreadsheet.</li><li>Open <b>File</b> and choose <b>Create a copy</b>.</li><li>Choose <b>Download a copy</b>.</li><li>Select the downloaded workbook above.</li></ol></div>
           <div className="km-upload-note"><span>◈</span><p><b>Privacy note</b><br/>Workbook parsing and incentive calculations stay on this device. Uploading a file does not send it to Kleon or a remote service.</p></div>
