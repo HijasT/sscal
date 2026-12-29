@@ -34,7 +34,7 @@ function loadPersistedUpload(): Partial<PersistedUpload> {
   }
 }
 
-export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
+export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: ReactNode; onWorkbookStatusChange?: (loaded: boolean) => void }) {
   // SSR-safe defaults — localStorage isn't available during the server
   // render, so starting from it here would make the client's first render
   // diverge from the server's and trigger a hydration mismatch. The actual
@@ -83,6 +83,10 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     if (persisted.selectedYear !== undefined) setSelectedYear(persisted.selectedYear)
     setHasHydrated(true)
   }, [])
+
+  useEffect(() => {
+    if (hasHydrated) onWorkbookStatusChange?.(excelData.length > 0)
+  }, [hasHydrated, excelData, onWorkbookStatusChange])
 
   // Persist shared upload state so it survives a tab switch/remount. Skipped
   // until the hydrate effect above has run, so it doesn't overwrite saved
