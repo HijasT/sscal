@@ -431,3 +431,35 @@ body:has(.km-shell) .aura {
   .km-overview-chart-foot{flex-wrap:wrap;justify-content:flex-start}
   .km-overview-chart-foot strong{margin-left:auto}
 }
+
+
+/* Beta 7 — Overview visual polish and legible dark theme. */
+.km-overview-chart-bars b.tier-missed{position:relative;overflow:hidden;background:#d85b62}
+.km-overview-chart-bars b.tier-missed::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:#a92f3c;border-radius:4px 4px 0 0}
+.km-overview-chart-foot{gap:12px;flex-wrap:wrap}
+.km-overview-chart-foot>span{white-space:normal}
+.km-overview-kpi-foot{min-height:15px}
+.km-overview-dashboard{gap:18px}
+.km-overview-dashboard-grid{gap:18px}
+.km-live-content .km-page-heading{margin-bottom:25px}
+.km-live-content .km-page-heading h1{margin-bottom:0}
+.km-dark .km-overview-kpi,.km-dark .km-overview-panel,.km-dark .km-overview-centre-card{background:#202635;border-color:#354052;box-shadow:0 5px 22px rgba(0,0,0,.16)}
+.km-dark .km-overview-kpi-label,.km-dark .km-overview-panel-head p,.km-dark .km-overview-chart-y,.km-dark .km-overview-chart-column,.km-dark .km-overview-chart-foot{color:#b0bacb}
+.km-dark .km-overview-kpi>strong,.km-dark .km-overview-panel-head h2,.km-dark .km-overview-chart-foot b,.km-dark .km-overview-centre-head b,.km-dark .km-overview-centre-sales,.km-dark .km-overview-centre-metrics b{color:#f1f4fa}
+.km-dark .km-overview-chart-grid i{background:#394354}
+.km-dark .km-overview-chart-bars i{background:#77739e}
+.km-dark .km-overview-chart-bars b{background:#9a92f0}
+.km-dark .km-overview-chart-bars b.tier-missed{background:#e16b73}
+.km-dark .km-overview-chart-bars b.tier-missed::before{background:#ffabb0}
+.km-dark .km-overview-progress{background:#394354}
+.km-dark .km-overview-open-report,.km-dark .km-overview-open-assistant{background:#252d3c;border-color:#3a4659;color:#c5c0ff}
+.km-dark .km-overview-open-assistant{background:#302d4e;border-color:#514b7e}
+.km-dark .km-overview-privacy-panel{background:#1e332f;border-color:#31564c;color:#d2eee3}
+.km-dark .km-overview-privacy-panel p{color:#b2d3c6}
+.km-dark .km-overview-privacy-foot{color:#a6cfc0}
+.km-dark .km-overview-chart-foot{border-color:#354052}
+.km-dark .km-overview-kpi-icon.purple{background:#302d4e;color:#c5c0ff}
+.km-dark .km-overview-kpi-icon.green{background:#1d3a34;color:#83d6b8}
+.km-dark .km-overview-kpi-icon.amber{background:#40352a;color:#efc27f}
+.km-dark .km-overview-kpi-icon.blue{background:#27384b;color:#9bc5f3}
+@media(max-width:560px){.km-overview-chart-foot{gap:8px}.km-overview-chart-foot strong{margin-left:0}}
