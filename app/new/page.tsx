@@ -14,7 +14,7 @@ import { getFresh, purgeExpiredData } from '@/lib/storage'
 import { type ExcelData, extractEmployeeCode } from '@/lib/excelUtils'
 import { bulkCenterStats, type CenterPerformanceRow } from '@/lib/bulkPresentation'
 import { type BulkCalculatedData, type BulkResult } from '@/lib/bulkCalculation'
-import { loadStaffCenters, loadTiers } from '@/lib/utils'
+import { getTier, loadStaffCenters, loadTiers } from '@/lib/utils'
 import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED, CENTERS } from '@/lib/config'
 import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
@@ -41,37 +41,48 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
     if (!match) return null
     const year = Number(match[2].length === 2 ? '20' + match[2] : match[2])
     const month = match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase()
-    return { label: `${month} '${String(year).slice(-2)}`, sheetName: sheet.sheetName, sales: Number(sheet.teamTotal.sales), target: Number(sheet.target), sort: year * 12 + monthIndex[month] }
-  }).filter((row): row is {label:string;sheetName:string;sales:number;target:number;sort:number} => !!row && Number.isFinite(row.sales) && Number.isFinite(row.target)).sort((a,b)=>a.sort-b.sort)
+    return { label: `${month} '${String(year).slice(-2)}`, sheetName: sheet.sheetName, sales: Number(sheet.teamTotal.sales), target: Number(sheet.target), clients: sheet.staff.reduce((sum, person) => sum + (person.clients ?? 0), 0), sort: year * 12 + monthIndex[month] }
+  }).filter((row): row is {label:string;sheetName:string;sales:number;target:number;clients:number;sort:number} => !!row && Number.isFinite(row.sales) && Number.isFinite(row.target)).sort((a,b)=>a.sort-b.sort)
   const currentMonth = new Date().getFullYear() * 12 + new Date().getMonth()
   const availableRows = parsedRows.filter(row => row.sort <= currentMonth)
   const chartRows = availableRows.slice(-12)
   const previous = availableRows.length > 1 ? availableRows[availableRows.length - 2] : null
+  const tiers = loadTiers()
+  const monthlyPool = (row: typeof chartRows[number]) => {
+    const tier = getTier(row.target > 0 ? row.sales / row.target * 100 : 0, tiers)
+    return tier.rate > 0 ? row.sales * tier.rate / 100 : 0
+  }
   const latest = availableRows[availableRows.length - 1]
   const delta = (current:number, prior:number|null|undefined) => prior && prior !== 0 ? ((current-prior)/Math.abs(prior))*100 : null
   const comparisonMatchesCurrent = !!latest && data.viewMode === 'monthly' && data.sheets.includes(latest.sheetName)
   const salesDelta = comparisonMatchesCurrent && previous ? delta(latest.sales, previous.sales) : null
   const achievementDelta = comparisonMatchesCurrent && latest && previous && latest.target > 0 && previous.target > 0 ? delta(latest.sales/latest.target*100, previous.sales/previous.target*100) : null
+  const incentivePool = data.teamAchievement >= Math.min(...tiers.map(tier => tier.min)) ? data.totalPool : 0
+  const incentivePoolDelta = comparisonMatchesCurrent && previous ? delta(incentivePool, monthlyPool(previous)) : null
+  const clientsDelta = comparisonMatchesCurrent && previous ? delta(data.teamClients, previous.clients) : null
+  const chartTargetTotal = chartRows.reduce((sum, row) => sum + row.target, 0)
+  const chartSalesTotal = chartRows.reduce((sum, row) => sum + row.sales, 0)
+  const chartAchievement = chartTargetTotal > 0 ? chartSalesTotal / chartTargetTotal * 100 : 0
+  const minimumTier = Math.min(...tiers.map(tier => tier.min))
   const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
   const deltaLabel = (value:number|null) => value === null ? 'Comparison unavailable' : `${value >= 0 ? '+' : ''}${value.toFixed(1)}% vs prior available month`
-  const incentivePool = data.teamAchievement >= Math.min(...loadTiers().map(tier => tier.min)) ? data.totalPool : 0
-  return (
+    return (
     <div className="km-overview-dashboard">
       <div className="km-overview-kpis">
         <article className="km-overview-kpi km-overview-kpi-sales"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TEAM SALES</span><span className="km-overview-kpi-icon purple" aria-hidden="true">↗</span></div><strong>{money(data.teamSales)}</strong><div className="km-overview-kpi-foot"><span className={salesDelta === null ? '' : salesDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(salesDelta)}</span></div><div className="km-overview-mini-bars" aria-hidden="true">{chartRows.slice(-12).map((row,i)=><i key={row.sort} style={{height:`${Math.max(8,row.sales/chartMax*100)}%`}}/>)}</div></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TARGET ACHIEVEMENT</span><span className="km-overview-kpi-icon green" aria-hidden="true">◎</span></div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-kpi-foot"><span className={achievementDelta === null ? '' : achievementDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(achievementDelta)}</span></div><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong><div className="km-overview-kpi-foot"><span className={incentivePoolDelta === null ? '' : incentivePoolDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(incentivePoolDelta)}</span></div></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong><div className="km-overview-kpi-foot"><span className={clientsDelta === null ? '' : clientsDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(clientsDelta)}</span></div></article>
       </div>
       <div className="km-overview-dashboard-grid">
         <section className="km-overview-panel km-overview-sales-chart">
           <div className="km-overview-panel-head"><div><h2>Sales performance</h2><p>Last 12 available months · sales against target</p></div><button type="button" onClick={onOpenReports}>View report ↗</button></div>
           {chartRows.length ? <div className="km-overview-chart">
             <div className="km-overview-chart-y"><span>{money(chartMax)}</span><span>{money(chartMax*.75)}</span><span>{money(chartMax*.5)}</span><span>{money(chartMax*.25)}</span><span>AED 0</span></div>
-            <div className="km-overview-chart-plot"><div className="km-overview-chart-grid"><i/><i/><i/><i/><i/></div><div className="km-overview-chart-columns">{chartRows.map(row=><div className="km-overview-chart-column" key={row.sort}><div className="km-overview-chart-bars"><i title={`Target ${money(row.target)}`} style={{height:`${Math.max(1,row.target/chartMax*100)}%`}}/><b title={`Sales ${money(row.sales)}`} style={{height:`${Math.max(1,row.sales/chartMax*100)}%`}}/></div><small>{row.label}</small></div>)}</div></div>
+            <div className="km-overview-chart-plot"><div className="km-overview-chart-grid"><i/><i/><i/><i/><i/></div><div className="km-overview-chart-columns">{chartRows.map(row=><div className="km-overview-chart-column" key={row.sort}><div className="km-overview-chart-bars"><i title={`Target ${money(row.target)}`} style={{height:`${Math.max(1,row.target/chartMax*100)}%`}}/><b className={row.target > 0 && row.sales / row.target * 100 < minimumTier ? 'tier-missed' : ''} title={`Sales ${money(row.sales)}${row.target > 0 && row.sales / row.target * 100 < minimumTier ? ' · below first incentive tier' : ''}`} style={{height:`${Math.max(1,row.sales/chartMax*100)}%`}}/></div><small>{row.label}</small></div>)}</div></div>
           </div> : <p className="km-overview-empty">Monthly workbook totals are not available.</p>}
           <div className="km-overview-chart-legend"><span><i className="target"/>Target</span><span><i className="sales"/>Sales</span></div>
-          <div className="km-overview-chart-foot"><span>Total target <b>{money(data.target)}</b></span><span>Sales achieved <b>{money(data.teamSales)}</b></span><strong>{data.teamAchievement.toFixed(1)}% achieved</strong></div>
+          <div className="km-overview-chart-foot"><span>12-month target <b>{money(chartTargetTotal)}</b></span><span>12-month sales <b>{money(chartSalesTotal)}</b></span><strong>{chartAchievement.toFixed(1)}% achieved</strong></div>
         </section>
         <section className="km-overview-panel km-overview-engine">
           <div className="km-overview-panel-head"><div><h2>Quick access</h2><p>Continue with your team workflow</p></div></div>
@@ -237,7 +248,7 @@ export default function Home() {
                 <h1>{screen === 'incentives' ? 'Incentive reports' : screen === 'overview' ? <>Greetings. <span>Here’s your team at a glance.</span></> : title}</h1>
                 <p>
                   {screen === 'incentives' ? 'Calculate, review and export your team incentive reports.' :
-                    screen === 'overview' ? 'A clear view of performance, incentives and what needs attention.' :
+                    screen === 'overview' ? '' :
                     screen === 'assistant' ? 'Browse health packages and build a customer quote.' :
                     screen === 'settings' ? 'Configure your calculation rules and app preferences.' :
                     'Kleon · Sales incentive calculator and Sale Assistant.'}
