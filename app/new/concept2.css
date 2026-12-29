@@ -297,3 +297,38 @@ body:has(.km-shell) .aura {
 .km-overview-empty{color:var(--muted);font-size:11px;padding:35px 0;text-align:center}
 @media(max-width:1050px){.km-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.km-overview-dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:680px){.km-overview-centre-grid{grid-template-columns:1fr}.km-overview-kpis{gap:9px}.km-overview-kpi{padding:13px;min-height:112px}.km-overview-kpi>strong{font-size:19px}.km-overview-chart{height:160px}.km-overview-chart-y{width:44px}.km-overview-panel{padding:15px}.km-overview-chart-foot{flex-wrap:wrap}}
+
+
+/* Beta 4 — Overview parity with Concept 02 mockup. */
+.km-overview-kpis{gap:15px;margin-bottom:0}
+.km-overview-kpi{min-height:142px;padding:17px 18px;position:relative;overflow:hidden}
+.km-overview-kpi-top{display:flex;justify-content:space-between;align-items:center}
+.km-overview-kpi-label{font-size:9px;letter-spacing:1px;font-weight:700;color:#8a93a4}
+.km-overview-kpi>strong{font:700 25px Manrope,sans-serif;letter-spacing:-.8px;margin:12px 0 6px}
+.km-overview-kpi-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;font-size:15px}
+.km-overview-kpi-icon.purple{background:#f0efff;color:#6259c9}
+.km-overview-kpi-icon.green{background:#e7f6f0;color:#16866b}
+.km-overview-kpi-icon.amber{background:#fff5e6;color:#b7791f}
+.km-overview-kpi-icon.blue{background:#eaf3ff;color:#4381ca}
+.km-overview-kpi-foot{display:flex;gap:7px;align-items:center;font-size:10px;color:#98a0ae}
+.km-overview-kpi-foot .km-positive{color:var(--green)}
+.km-overview-kpi-foot .km-negative{color:#b54747;font-weight:700}
+.km-overview-kpi>small{display:block;font-size:10px;color:var(--muted)}
+.km-overview-kpi-sales .km-overview-kpi-foot{max-width:70%}
+.km-overview-mini-bars{position:absolute;right:17px;bottom:18px;height:26px;display:flex;align-items:flex-end;gap:3px;opacity:.7}
+.km-overview-mini-bars i{width:4px;background:#b8b4ef;border-radius:3px 3px 0 0}
+.km-overview-engine{display:flex;flex-direction:column}
+.km-overview-engine-info{margin-top:18px}
+.km-overview-open-report,.km-overview-open-assistant{width:100%;min-height:36px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent);text-align:left;font-size:11px;font-weight:700}
+.km-overview-open-report span,.km-overview-open-assistant span{float:right}
+.km-overview-open-assistant{margin-top:8px;background:var(--accent-soft);border-color:#e4e1fb}
+.km-overview-top-performers{padding-bottom:8px}
+.km-overview-table-wrap{overflow-x:auto;margin-top:16px}
+.km-overview-table{width:100%;border-collapse:collapse;white-space:nowrap}
+.km-overview-table th{text-align:left;font-size:8px;letter-spacing:.8px;color:#9aa2b0;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+.km-overview-table td{padding:11px 12px;border-bottom:1px solid #f0f1f5;font-size:10px;color:#737e91}
+.km-overview-table tr:last-child td{border-bottom:0}
+.km-overview-table td b{color:#30394b;font-size:10px}
+.km-overview-rank{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#f0efff;color:#6259c9;font-size:9px;font-weight:700;margin-right:8px}
+.km-overview-achievement{background:#eaf7f1;color:#16866b;border-radius:5px;padding:4px 6px;font-size:9px;font-weight:700}
+@media(max-width:680px){.km-overview-kpi{min-height:120px}.km-overview-kpi>strong{font-size:20px}.km-overview-mini-bars{right:10px;bottom:12px}.km-overview-table{min-width:650px}}
