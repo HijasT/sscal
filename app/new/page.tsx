@@ -32,6 +32,7 @@ export default function Home() {
   const [theme, setTheme] = useState<'light' | 'dark'>(DEFAULT_THEME)
   const [robotEnabled, setRobotEnabled] = useState(DEFAULT_ROBOT_ENABLED)
   const [workbookLoaded, setWorkbookLoaded] = useState(false)
+  const [overviewStats, setOverviewStats] = useState<{ teamSales: number; teamAchievement: number; totalPool: number; staffCount: number } | null>(null)
   const topbarRef = useRef<HTMLDivElement>(null)
   const title = navigation.find(item => item.id === screen)?.label ?? 'Overview'
 
@@ -49,6 +50,10 @@ export default function Home() {
       const raw = getFresh('local', 'sic_bulk_upload')
       const saved = raw ? JSON.parse(raw) : null
       setWorkbookLoaded(Array.isArray(saved?.excelData) && saved.excelData.length > 0)
+      const resultsRaw = getFresh('local', 'sic_bulk_results')
+      const results = resultsRaw ? JSON.parse(resultsRaw) : null
+      const data = results?.calculatedData
+      setOverviewStats(data && Number.isFinite(data.teamSales) && Number.isFinite(data.teamAchievement) && Number.isFinite(data.totalPool) && Number.isFinite(data.staffCount) ? { teamSales: data.teamSales, teamAchievement: data.teamAchievement, totalPool: data.totalPool, staffCount: data.staffCount } : null)
     } catch {
       setWorkbookLoaded(false)
     }
@@ -77,6 +82,14 @@ export default function Home() {
   }
 
   const openScreen = (next: Screen) => {
+    if (next === 'overview') {
+      try {
+        const raw = getFresh('local', 'sic_bulk_results')
+        const saved = raw ? JSON.parse(raw) : null
+        const data = saved?.calculatedData
+        setOverviewStats(data && Number.isFinite(data.teamSales) && Number.isFinite(data.teamAchievement) && Number.isFinite(data.totalPool) && Number.isFinite(data.staffCount) ? { teamSales: data.teamSales, teamAchievement: data.teamAchievement, totalPool: data.totalPool, staffCount: data.staffCount } : null)
+      } catch { setOverviewStats(null) }
+    }
     setScreen(next)
     if (next === 'incentives') setCalcMode('bulk')
   }
@@ -128,7 +141,7 @@ export default function Home() {
 
         <section className="km-main">
           <div className="km-topbar" ref={topbarRef}>
-            <div className="km-breadcrumb"><span>Workspace</span><i>/</i><b>{title}</b>{screen === 'incentives' && <><i>/</i><b>{calcMode === 'bulk' ? 'Bulk' : 'Individual'}</b></>}</div>
+            <div className="km-topbar-spacer" aria-hidden="true" />
             <div className="km-top-actions">
               <span className="km-local"><i /> Local mode</span>
               <span className="km-expiry"><DataExpiryTimer /></span>
@@ -142,7 +155,7 @@ export default function Home() {
           <div className="km-content km-live-content">
             <div className="km-page-heading">
               <div>
-                <div className="km-eyebrow">WORKSPACE / {title.toUpperCase()}</div>
+                
                 <h1>{screen === 'incentives' ? 'Incentive reports' : screen === 'overview' ? <>Good morning. <span>Here’s your team at a glance.</span></> : title}</h1>
                 <p>
                   {screen === 'incentives' ? 'Calculate, review and export your team incentive reports.' :
@@ -157,6 +170,14 @@ export default function Home() {
 
             {screen === 'overview' && (
               <div className="km-overview-v16">
+                {workbookLoaded && overviewStats && (
+                  <div className="km-overview-stats" aria-label="Workbook summary">
+                    <article className="km-overview-stat"><small>TEAM SALES</small><strong>{new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(overviewStats.teamSales)}</strong><span>Sales achieved</span></article>
+                    <article className="km-overview-stat"><small>TEAM ACHIEVEMENT</small><strong>{overviewStats.teamAchievement.toFixed(1)}%</strong><span>Against team target</span></article>
+                    <article className="km-overview-stat"><small>INCENTIVE POOL</small><strong>{new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(overviewStats.totalPool)}</strong><span>Total pool</span></article>
+                    <article className="km-overview-stat"><small>STAFF INCLUDED</small><strong>{overviewStats.staffCount}</strong><span>In current calculation</span></article>
+                  </div>
+                )}
                 <div className="km-overview-modules km-overview-two-cards">
                   <section className="km-overview-module km-overview-module-primary">
                     <span className="km-overview-module-icon">▤</span>
