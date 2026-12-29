@@ -19,7 +19,7 @@ function formatCountdown(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings?: () => void } = {}) {
+export function DataExpiryTimer({ onOpenSettings, showPersistentStatus = false }: { onOpenSettings?: () => void; showPersistentStatus?: boolean } = {}) {
   // null on the server and before mount, so the first render matches the server's.
   const [remaining, setRemaining] = useState<number | null>(null)
   const [persistent, setPersistent] = useState(false)
@@ -30,7 +30,7 @@ export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings?: () => voi
   useEffect(() => {
     const tick = () => {
       const left = msUntilNextExpiry()
-      setPersistent(left === null && isPersistEnabled() && hasStoredData())
+      setPersistent(showPersistentStatus && left === null && isPersistEnabled() && hasStoredData())
       if (left !== null && left <= 0) {
         purgeExpiredData()
         window.location.reload()
