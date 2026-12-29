@@ -148,7 +148,7 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
       // back to the previous month if the current one has no usable data.
       // Results then calculate automatically (see BulkResultsView).
       setViewMode('monthly')
-      const novemberTestSheet = data.find(sheet => /^Nov\\s*26$/i.test(sheet.sheetName.trim()))
+      const novemberTestSheet = data.find(sheet => /^Nov\s*26$/i.test(sheet.sheetName.trim()))
       const { month, year } = novemberTestSheet ? { month: 'Nov', year: '26' } : pickDefaultMonth(data)
       setSelectedMonth(month)
       setSelectedYear(year)
