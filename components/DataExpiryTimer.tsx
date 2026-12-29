@@ -19,7 +19,7 @@ function formatCountdown(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings?: () => void } = {}) {
   // null on the server and before mount, so the first render matches the server's.
   const [remaining, setRemaining] = useState<number | null>(null)
   const [persistent, setPersistent] = useState(false)
@@ -91,9 +91,9 @@ export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings: () => void
           <button type="button" className="btn btn-secondary" onClick={clearNow}>
             Clear now
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => { infoRef.current?.close(); onOpenSettings() }}>
+          {onOpenSettings && <button type="button" className="btn btn-secondary" onClick={() => { infoRef.current?.close(); onOpenSettings() }}>
             Open settings
-          </button>
+          </button>}
           <button type="button" className="btn btn-primary" onClick={() => infoRef.current?.close()}>
             Got it
           </button>
