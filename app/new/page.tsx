@@ -21,7 +21,7 @@ import './concept2.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
 type CalcMode = 'bulk' | 'individual'
-type OverviewDashboard = { data: BulkCalculatedData; results: BulkResult[]; sheets: ExcelData[]; centers: CenterPerformanceRow[]; unassigned: number }
+type OverviewDashboard = { data: BulkCalculatedData; sheets: ExcelData[]; centers: CenterPerformanceRow[]; unassigned: number }
 
 const navigation: { id: Screen; label: string; icon: string; group: string }[] = [
   { id: 'overview', label: 'Overview', icon: '◫', group: 'WORKSPACE' },
@@ -123,7 +123,7 @@ export default function Home() {
       const staffResults = Array.isArray(results?.results) ? results.results as BulkResult[] : []
       if (data && staffResults.length) {
         const centerSummary = bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode)
-        setOverviewDashboard(centerSummary ? { data, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned } : null)
+        setOverviewDashboard(centerSummary ? { data, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned } : null)
       } else setOverviewDashboard(null)
     } catch {
       setWorkbookLoaded(false)
@@ -164,7 +164,7 @@ export default function Home() {
         const data = saved?.calculatedData as BulkCalculatedData | undefined
         const staffResults = Array.isArray(saved?.results) ? saved.results as BulkResult[] : []
         const centerSummary = data && staffResults.length ? bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode) : null
-        setOverviewDashboard(centerSummary ? { data: data!, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned } : null)
+        setOverviewDashboard(centerSummary ? { data: data!, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned } : null)
       } catch { setOverviewDashboard(null) }
     }
     setScreen(next)
@@ -221,6 +221,7 @@ export default function Home() {
             <div className="km-topbar-spacer" aria-hidden="true" />
             <div className="km-top-actions">
               <span className="km-local"><i /> Local mode</span>
+              <span className="km-beta-pill">Beta {BETA_VERSION}</span>
               <span className="km-expiry"><DataExpiryTimer onOpenSettings={() => openScreen('settings')} /></span>
               <button className="km-icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
                 {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
