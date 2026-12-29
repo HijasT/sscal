@@ -89,20 +89,20 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
   }, [teamTarget, teamSales, mySales, staffCount, p1Split, engine, bonus, teamDubaiIt, myDubaiIt, monthDays, eligibleDays])
 
   return (
-    <section className="card">
+    <section className="card km-live-individual-card">
       {modeSwitch}
 
-      <div className="card-header">
+      <div className="card-header km-individual-heading">
         <h2 className="card-title">Calculate Your Incentive</h2>
       </div>
 
-      <div className="form-group">
+      <div className="form-group km-individual-engine-field">
         <label htmlFor="individual-incentive-engine">Incentive Engine</label>
         <select id="individual-incentive-engine" value={engine} onChange={e=>changeEngine(e.target.value as IncentiveEngineChoice)}>
           <option value="legacy">Legacy Engine</option><option value="scrooge">Scrooge Engine</option>
         </select>
       </div>
-      <div className="form-grid">
+      <div className="form-grid km-individual-input-grid">
         <div className="form-group">
           <label>Team Target (AED)</label>
           <input 
@@ -154,7 +154,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
           <div className="form-group"><label htmlFor="individual-days">Eligible calendar days</label><input id="individual-days" type="number" min="0" max={monthDays} step="1" value={eligibleDays} onChange={e=>setEligibleDays(e.target.value)}/></div>
         </>}
       </div>
-      {engine==='legacy'?<div className="slider-section">
+      {engine==='legacy'?<div className="slider-section km-individual-split-panel">
         <div className="slider-header">
           <span className="slider-label">Pool Split Distribution</span>
           <div className="slider-values">
@@ -185,7 +185,7 @@ export function IndividualTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
       </button>
 
       {results && !results.error && (
-        <div className="results-panel">
+        <div className="results-panel km-individual-results">
           <div className="results-header">
             <span>Incentive Breakdown</span>
           </div>

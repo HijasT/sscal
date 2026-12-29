@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { parseExcelFile, pickDefaultMonth, type ExcelData } from '@/lib/excelUtils'
 import { BulkResultsView } from './BulkResultsView'
 import { BarChartIcon, UploadIcon } from '@/components/icons'
-import { getFresh, setFresh, clearFresh } from '@/lib/storage'
+import { getFresh, setFresh, clearFresh, setBulkTestDataPersistent } from '@/lib/storage'
 import { notify } from '@/lib/notify'
 import { scopeUploadWarnings } from '@/lib/uploadWarningScope'
 
@@ -133,6 +133,9 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
 
     try {
       const data = await parseExcelFile(uploadedFile)
+      // The user's explicit test upload is retained on this browser (including
+      // its computed report) until they clear it. No workbook is sent to a server.
+      setBulkTestDataPersistent(true)
       setExcelData(data)
       // Surface data-quality warnings (broken "#REF!" totals, a missing TARGET)
       // in the app-wide popup — a flat banner gets ignored. The file still loads.
@@ -145,7 +148,8 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
       // back to the previous month if the current one has no usable data.
       // Results then calculate automatically (see BulkResultsView).
       setViewMode('monthly')
-      const { month, year } = pickDefaultMonth(data)
+      const novemberTestSheet = data.find(sheet => /^Nov\s*26$/i.test(sheet.sheetName.trim()))
+      const { month, year } = novemberTestSheet ? { month: 'Nov', year: '26' } : pickDefaultMonth(data)
       setSelectedMonth(month)
       setSelectedYear(year)
     } catch (error) {
@@ -157,8 +161,18 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     }
   }
 
+  const clearTestWorkbook = () => {
+    if (!window.confirm('Clear the saved test workbook and its calculated report from this browser?')) return
+    clearFresh('local', STORAGE_KEY)
+    clearFresh('local', 'sic_bulk_results')
+    setBulkTestDataPersistent(false)
+    setExcelData([])
+    setParseWarnings([])
+    setAvailableYears([])
+  }
+
   return (
-    <section className="card">
+    <section className="card km-live-bulk-card">
       {modeSwitch}
 
       <div className="card-header">
@@ -166,51 +180,30 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
         <div className="card-description">Upload your Excel file to calculate bulk incentives for the whole team</div>
       </div>
 
-      {/* Shared Upload Section */}
-      <div style={{
-        marginBottom: '24px',
-        padding: '20px',
-        background: 'var(--bg-tertiary)',
-        border: '1px dashed var(--border-color)',
-        borderRadius: 'var(--radius-md)',
-        textAlign: 'center'
-      }}>
-        <h3 style={{fontSize: '14px', fontWeight: '600', marginBottom: '12px', color: 'var(--accent-primary)'}}>
-          <UploadIcon />Upload Excel File (Shared)
-        </h3>
-        <label className="file-input-btn" aria-disabled={isProcessing}>
-          Choose Excel file
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            onChange={handleFileUpload}
-            disabled={isProcessing}
-          />
-        </label>
-        <p style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px'}}>
-          {isProcessing ? 'Processing...' : 'Upload the monthly Excel workbook to calculate team incentives'}
-        </p>
-
-        <div style={{
-          marginTop: '16px',
-          padding: '12px 16px',
-          background: 'var(--surface)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 'var(--radius-sm)',
-          textAlign: 'left',
-          fontSize: '12px',
-          color: 'var(--text-secondary)',
-          lineHeight: '1.6'
-        }}>
-          <strong style={{color: 'var(--text-primary)'}}>How to get the .xlsx file</strong>
-          <ol style={{margin: '8px 0 0', paddingLeft: '20px'}}>
-            <li>Open the Sales Tracker spreadsheet.</li>
-            <li>Open the <strong>File</strong> menu and choose <strong>Create a copy</strong>.</li>
-            <li>Choose <strong>Download a copy</strong>.</li>
-            <li>Upload the downloaded <strong>.xlsx</strong> file here.</li>
-          </ol>
+      {/* Shared workbook upload — redesigned presentation, original parser retained. */}
+      <section className="km-upload-panel km-live-upload-panel" aria-label="Workbook upload">
+        <div className="km-upload-top">
+          <span className="km-upload-icon"><UploadIcon /></span>
+          <div className="km-upload-copy">
+            <h3>Upload sales workbook <span>SHARED INPUT</span></h3>
+            <p>{excelData.length > 0 ? `${excelData.length} worksheet(s) loaded and ready for reporting` : 'Choose the monthly Sales Tracker workbook to calculate incentives for your team.'}</p>
+          </div>
+          <label className="file-input-btn km-file-button" aria-disabled={isProcessing}>
+            {isProcessing ? 'Processing…' : excelData.length > 0 ? 'Replace workbook' : 'Choose Excel file'}
+            <input type="file" accept=".xlsx,.xls" onChange={handleFileUpload} disabled={isProcessing} />
+          </label>
         </div>
-      </div>
+        <div className="km-upload-drop">
+          <span className="km-upload-cloud">⇧</span>
+          <div><b>{isProcessing ? 'Reading workbook…' : excelData.length > 0 ? 'Workbook loaded successfully' : 'Excel workbook (.xlsx or .xls)'}</b><small>{isProcessing ? 'Please keep this tab open while the file is processed.' : excelData.length > 0 ? 'Saved in this browser until you clear it. The workbook is not sent to a server.' : 'Your file is processed locally in this browser. It is not uploaded to a server.'}</small></div>
+          <span className="km-file-state">{isProcessing ? 'WORKING' : excelData.length > 0 ? 'SAVED HERE' : 'LOCAL ONLY'}</span>
+        </div>
+        {excelData.length > 0 && <div className="km-upload-persist-row"><span>Local test copy · retained until manually cleared</span><button type="button" onClick={clearTestWorkbook}>Clear workbook</button></div>}
+        <div className="km-upload-help">
+          <div><b>How to get the .xlsx file</b><ol><li>Open the Sales Tracker spreadsheet.</li><li>Open <b>File</b> and choose <b>Create a copy</b>.</li><li>Choose <b>Download a copy</b>.</li><li>Select the downloaded workbook above.</li></ol></div>
+          <div className="km-upload-note"><span>◈</span><p><b>Privacy note</b><br/>Workbook parsing and incentive calculations stay on this device. Uploading a file does not send it to Kleon or a remote service.</p></div>
+        </div>
+      </section>
 
       {/* Compact reopener — the popup fires on upload; this brings it back after
           dismissal so the issues aren't lost. */}
@@ -382,24 +375,11 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
         </>
       )}
 
-      {/* Empty State */}
+      {/* Empty state remains factual until a workbook is selected. */}
       {excelData.length === 0 && !isProcessing && (
-        <div style={{
-          padding: '64px',
-          textAlign: 'center',
-          background: 'var(--bg-tertiary)',
-          borderRadius: 'var(--radius-md)',
-          border: '2px dashed var(--border-color)'
-        }}>
-          <div style={{display:'flex',justifyContent:'center',marginBottom:'20px',color:'var(--text-muted)'}}>
-            <BarChartIcon className="icon-lg" style={{width:'56px',height:'56px'}} />
-          </div>
-          <h3 style={{fontSize: '20px', fontWeight: '700', marginBottom: '12px'}}>
-            Upload Excel to Get Started
-          </h3>
-          <p style={{color: 'var(--text-muted)', fontSize: '15px'}}>
-            Upload the monthly workbook to calculate team incentives
-          </p>
+        <div className="km-empty-report-state">
+          <span>▤</span>
+          <div><b>Your report will appear here</b><p>After selecting a workbook, choose a reporting period. Kleon will calculate the report using the selected incentive engine.</p></div>
         </div>
       )}
     </section>

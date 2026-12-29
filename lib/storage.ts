@@ -14,6 +14,18 @@ const STAMP = '__saved_at'
 /** Preference key: when 'true', data is kept indefinitely instead of expiring. */
 const PERSIST_KEY = 'sic_persist_data'
 
+/** Preview-test workbook and its calculated report stay on this browser until explicitly cleared. */
+const BULK_TEST_PERSIST_KEY = 'sic_bulk_test_persist'
+const BULK_TEST_KEYS = new Set(['sic_bulk_upload', 'sic_bulk_results'])
+
+export function setBulkTestDataPersistent(enabled: boolean): void {
+  try { localStorage.setItem(BULK_TEST_PERSIST_KEY, String(enabled)) } catch { /* ignore */ }
+}
+
+export function isBulkTestDataPersistent(): boolean {
+  try { return localStorage.getItem(BULK_TEST_PERSIST_KEY) === 'true' } catch { return false }
+}
+
 /** Preference keys: whether to show a USD equivalent, and the AED-per-USD rate. */
 const USD_SHOW_KEY = 'sic_show_usd'
 const USD_RATE_KEY = 'sic_usd_rate'
@@ -103,6 +115,7 @@ const area = (kind: Kind): Storage => (kind === 'local' ? localStorage : session
 
 function isFresh(store: Storage, key: string): boolean {
   if (isPersistEnabled()) return true
+  if (store === localStorage && isBulkTestDataPersistent() && BULK_TEST_KEYS.has(key)) return true
   const saved = Number(store.getItem(key + STAMP))
   return saved > 0 && Date.now() - saved < DATA_RETENTION_MS
 }
@@ -174,6 +187,7 @@ export function msUntilNextExpiry(): number | null {
     try {
       const store = area(kind)
       if (store.getItem(key) === null) continue
+      if (kind === 'local' && isBulkTestDataPersistent() && BULK_TEST_KEYS.has(key)) continue
       const left = Number(store.getItem(key + STAMP)) + DATA_RETENTION_MS - Date.now()
       const clamped = Number.isFinite(left) ? Math.max(0, left) : 0
       if (soonest === null || clamped < soonest) soonest = clamped
