@@ -27,7 +27,7 @@ const navigation: { id: Screen; label: string; icon: string; group: string }[] =
 ]
 
 export default function Home() {
-  const [screen, setScreen] = useState<Screen>('incentives')
+  const [screen, setScreen] = useState<Screen>('overview')
   const [calcMode, setCalcMode] = useState<CalcMode>('bulk')
   const [theme, setTheme] = useState<'light' | 'dark'>(DEFAULT_THEME)
   const [robotEnabled, setRobotEnabled] = useState(DEFAULT_ROBOT_ENABLED)
@@ -148,14 +148,24 @@ export default function Home() {
             </div>
 
             {screen === 'overview' && (
-              <div className="km-live-overview">
-                <button className="km-live-launch" onClick={() => openScreen('incentives')}>
-                  <span className="km-live-launch-icon">▤</span><span><b>Incentive reports</b><small>Upload a team workbook, calculate bulk payouts or estimate an individual incentive.</small></span><strong>Open →</strong>
-                </button>
-                <button className="km-live-launch" onClick={() => openScreen('assistant')}>
-                  <span className="km-live-launch-icon">✳</span><span><b>Sale Assistant</b><small>Explore the package catalogue, compare coverage and prepare customer quotes.</small></span><strong>Open →</strong>
-                </button>
-                <div className="km-live-privacy-panel"><b>Private by design</b><p>Workbook parsing, incentive calculations, package selection and exports continue to run locally in your browser. No account, backend or database is required. Working data follows Kleon’s existing retention settings.</p></div>
+              <div className="km-overview-v16">
+                <section className="km-overview-welcome">
+                  <div><span className="km-overview-kicker">YOUR WORKSPACE</span><h2>Everything in one place.</h2><p>Run team incentive reports and prepare customer package recommendations from one private workspace.</p></div>
+                  <span className="km-overview-status"><i /> LOCAL WORKSPACE</span>
+                </section>
+                <div className="km-overview-section-head"><div><h2>Workspace</h2><p>Choose where you want to work.</p></div></div>
+                <div className="km-overview-modules">
+                  <button className="km-overview-module km-overview-module-primary" onClick={() => openScreen('incentives')}>
+                    <span className="km-overview-module-icon">▤</span><span className="km-overview-module-copy"><small>REPORTING & CALCULATIONS</small><b>Incentive reports</b><span>Upload your monthly Excel workbook, calculate team payouts, review individual results and export reports.</span></span><strong>Open reports <i>→</i></strong>
+                  </button>
+                  <button className="km-overview-module" onClick={() => openScreen('assistant')}>
+                    <span className="km-overview-module-icon km-overview-module-icon-alt">✳</span><span className="km-overview-module-copy"><small>PACKAGE CATALOGUE & QUOTES</small><b>Sale Assistant</b><span>Browse the package catalogue, compare inclusions, build package combinations and prepare customer quotes.</span></span><strong>Open assistant <i>→</i></strong>
+                  </button>
+                </div>
+                <div className="km-overview-lower">
+                  <section className="km-overview-empty-state"><div className="km-overview-empty-icon">◷</div><div><small>REPORTING STATUS</small><b>No workbook loaded</b><p>Upload a Sales Tracker workbook in Incentive Reports to calculate and review your team's results. Nothing is displayed here until you load real data.</p></div><button onClick={() => openScreen('incentives')}>Upload workbook <span>→</span></button></section>
+                  <section className="km-live-privacy-panel"><div className="km-overview-privacy-title"><span>◈</span><b>Private by design</b></div><p>Your workbook, calculations, package selections and exports stay in your browser. Kleon does not require an account, backend or database. Working data follows the existing retention settings.</p><span className="km-overview-privacy-foot"><i /> ON-DEVICE PROCESSING</span></section>
+                </div>
               </div>
             )}
 
