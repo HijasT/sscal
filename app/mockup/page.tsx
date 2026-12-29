@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import './mockup.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
