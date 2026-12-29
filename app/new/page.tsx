@@ -11,7 +11,7 @@ import { Robot } from '@/components/Robot'
 import { DataExpiryTimer } from '@/components/DataExpiryTimer'
 import { MessageModal } from '@/components/MessageModal'
 import { getFresh, purgeExpiredData } from '@/lib/storage'
-import { APP_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
+import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
 import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
 
@@ -121,7 +121,7 @@ export default function Home() {
             </div>
             <div className="km-profile">
               <div className="km-profile-avatar">K</div>
-              <div><b>Personal workspace</b><small>Beta {APP_VERSION}</small></div>
+              <div><b>Personal workspace</b><small>Beta {BETA_VERSION}</small></div>
             </div>
           </div>
         </aside>
@@ -200,7 +200,7 @@ export default function Home() {
             {screen === 'settings' && <div className="km-live-settings"><SettingsTab robotEnabled={robotEnabled} onToggleRobot={toggleRobot} /></div>}
             {screen === 'about' && <div className="km-live-about"><AboutTab /></div>}
 
-            <footer className="km-live-footer"><span>kleon <b>BETA {APP_VERSION}</b></span><span>Local-first · Private · Offline capable</span></footer>
+            <footer className="km-live-footer"><span>kleon <b>BETA {BETA_VERSION}</b></span><span>Local-first · Private · Offline capable</span></footer>
           </div>
         </section>
       </main>
