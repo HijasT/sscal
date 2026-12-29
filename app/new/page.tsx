@@ -41,16 +41,17 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
     if (!match) return null
     const year = Number(match[2].length === 2 ? '20' + match[2] : match[2])
     const month = match[1][0].toUpperCase() + match[1].slice(1, 3).toLowerCase()
-    return { label: month, sales: Number(sheet.teamTotal.sales), target: Number(sheet.target), sort: year * 12 + monthIndex[month] }
-  }).filter((row): row is {label:string;sales:number;target:number;sort:number} => !!row && Number.isFinite(row.sales) && Number.isFinite(row.target)).sort((a,b)=>a.sort-b.sort)
+    return { label: `${month} '${String(year).slice(-2)}`, sheetName: sheet.sheetName, sales: Number(sheet.teamTotal.sales), target: Number(sheet.target), sort: year * 12 + monthIndex[month] }
+  }).filter((row): row is {label:string;sheetName:string;sales:number;target:number;sort:number} => !!row && Number.isFinite(row.sales) && Number.isFinite(row.target)).sort((a,b)=>a.sort-b.sort)
   const currentMonth = new Date().getFullYear() * 12 + new Date().getMonth()
   const availableRows = parsedRows.filter(row => row.sort <= currentMonth)
   const chartRows = availableRows.slice(-12)
   const previous = availableRows.length > 1 ? availableRows[availableRows.length - 2] : null
   const latest = availableRows[availableRows.length - 1]
   const delta = (current:number, prior:number|null|undefined) => prior && prior !== 0 ? ((current-prior)/Math.abs(prior))*100 : null
-  const salesDelta = latest && previous ? delta(latest.sales, previous.sales) : null
-  const achievementDelta = latest && previous && latest.target > 0 && previous.target > 0 ? delta(latest.sales/latest.target*100, previous.sales/previous.target*100) : null
+  const comparisonMatchesCurrent = !!latest && data.viewMode === 'monthly' && data.sheets.includes(latest.sheetName)
+  const salesDelta = comparisonMatchesCurrent && previous ? delta(latest.sales, previous.sales) : null
+  const achievementDelta = comparisonMatchesCurrent && latest && previous && latest.target > 0 && previous.target > 0 ? delta(latest.sales/latest.target*100, previous.sales/previous.target*100) : null
   const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
   const deltaLabel = (value:number|null) => value === null ? 'Comparison unavailable' : `${value >= 0 ? '+' : ''}${value.toFixed(1)}% vs prior available month`
   const incentivePool = data.teamAchievement >= Math.min(...loadTiers().map(tier => tier.min)) ? data.totalPool : 0
@@ -163,7 +164,7 @@ export default function Home() {
         const data = saved?.calculatedData as BulkCalculatedData | undefined
         const staffResults = Array.isArray(saved?.results) ? saved.results as BulkResult[] : []
         const centerSummary = data && staffResults.length ? bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode) : null
-        setOverviewDashboard(centerSummary ? { data: data!, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned, engine: readEnginePreferences().engine } : null)
+        setOverviewDashboard(centerSummary ? { data: data!, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned } : null)
       } catch { setOverviewDashboard(null) }
     }
     setScreen(next)
