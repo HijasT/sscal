@@ -59,7 +59,7 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
     <div className="km-overview-dashboard">
       <div className="km-overview-kpis">
         <article className="km-overview-kpi km-overview-kpi-sales"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TEAM SALES</span><span className="km-overview-kpi-icon purple" aria-hidden="true">↗</span></div><strong>{money(data.teamSales)}</strong><div className="km-overview-kpi-foot"><span className={salesDelta === null ? '' : salesDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(salesDelta)}</span></div><div className="km-overview-mini-bars" aria-hidden="true">{chartRows.slice(-12).map((row,i)=><i key={row.sort} style={{height:`${Math.max(8,row.sales/chartMax*100)}%`}}/>)}</div></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TARGET ACHIEVEMENT</span><span className="km-overview-kpi-icon green" aria-hidden="true">◎</span></div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-kpi-foot"><span className={achievementDelta === null ? '' : achievementDelta >= 0 ? 'km-positive' : 'km-negative'}>{achievementDelta === null ? 'Comparison unavailable' : `${achievementDelta >= 0 ? '+' : ''}${achievementDelta.toFixed(1)}% vs last month`}</span></div><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TARGET ACHIEVEMENT</span><span className="km-overview-kpi-icon green" aria-hidden="true">◎</span></div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-kpi-foot"><span className={achievementDelta === null ? '' : achievementDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(achievementDelta)}</span></div><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong><div className="km-overview-kpi-foot"><span>Earned only after reaching a target tier</span></div><small>Across {data.staffCount} team members</small></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong><div className="km-overview-kpi-foot"><span>Current calculation</span></div><small>Across all included team members</small></article>
       </div>
@@ -88,7 +88,8 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
         <div className="km-overview-privacy-title"><span aria-hidden="true">◈</span><b>Private by design</b></div>
         <p>Your workbook, calculations, package selections and exports stay in your browser. Kleon does not require an account, backend or database. Working data follows the retention setting you choose.</p>
         <span className="km-overview-privacy-foot"><i /> ON-DEVICE PROCESSING</span>
-      </section>/div>
+      </section>
+    </div>
   )
 }
 
