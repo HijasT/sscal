@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { DATA_RETENTION_MS } from '@/lib/config'
-import { clearAllStoredData, extendExpiry, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
+import { clearAllStoredData, extendExpiry, hasStoredData, isPersistEnabled, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
 
 const WARN_MS = 60_000
 
@@ -19,9 +19,10 @@ function formatCountdown(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-export function DataExpiryTimer() {
+export function DataExpiryTimer({ onOpenSettings, showPersistentStatus = false }: { onOpenSettings?: () => void; showPersistentStatus?: boolean } = {}) {
   // null on the server and before mount, so the first render matches the server's.
   const [remaining, setRemaining] = useState<number | null>(null)
+  const [persistent, setPersistent] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const infoRef = useRef<HTMLDialogElement>(null)
   const dismissed = useRef(false)
@@ -29,6 +30,7 @@ export function DataExpiryTimer() {
   useEffect(() => {
     const tick = () => {
       const left = msUntilNextExpiry()
+      setPersistent(showPersistentStatus && left === null && isPersistEnabled() && hasStoredData())
       if (left !== null && left <= 0) {
         purgeExpiredData()
         window.location.reload()
@@ -51,7 +53,7 @@ export function DataExpiryTimer() {
     if (!warning && dialog.open) dialog.close()
   }, [warning])
 
-  if (remaining === null) return null
+  if (remaining === null && !persistent) return null
 
   const clearNow = () => {
     clearAllStoredData()
@@ -68,7 +70,7 @@ export function DataExpiryTimer() {
   return (
     <>
       <p className="expiry-timer">
-        Saved data clears in <span className="expiry-time">{formatCountdown(remaining)}</span>
+        {persistent ? <>Data kept on this device</> : <>Saved data clears in <span className="expiry-time">{formatCountdown(remaining ?? 0)}</span></>}
         <button
           type="button"
           className="expiry-info-btn"
@@ -80,17 +82,18 @@ export function DataExpiryTimer() {
       <dialog ref={infoRef} className="expiry-dialog" aria-labelledby="expiry-info-title">
         <h2 id="expiry-info-title">Why saved data clears</h2>
         <p>
-          Everything runs in your browser — nothing is uploaded. Data you enter or upload is deleted
-          after {DATA_RETENTION_MS / 3_600_000} hour so it isn&rsquo;t left on a shared computer.
+          Everything runs in your browser — nothing is uploaded. {persistent ? 'Keep data on this device is enabled, so your saved workbook, calculations and Sale Assistant data will remain in this browser until you clear them or turn this setting off.' : `Data you enter or upload is deleted after ${DATA_RETENTION_MS / 3_600_000} hour so it isn’t left on a shared computer.`}
         </p>
         <p>
-          To keep it until you clear it yourself, turn on{' '}
-          <strong>Settings &rarr; Keep data on this device</strong>.
+          {persistent ? <>To return to automatic expiry, turn off <strong>Settings → Keep data on this device</strong>.</> : <>To keep it until you clear it yourself, turn on <strong>Settings → Keep data on this device</strong>.</>}
         </p>
         <div className="expiry-actions">
           <button type="button" className="btn btn-secondary" onClick={clearNow}>
             Clear now
           </button>
+          {onOpenSettings && <button type="button" className="btn btn-secondary" onClick={() => { infoRef.current?.close(); onOpenSettings() }}>
+            Open settings
+          </button>}
           <button type="button" className="btn btn-primary" onClick={() => infoRef.current?.close()}>
             Got it
           </button>
@@ -100,7 +103,7 @@ export function DataExpiryTimer() {
         <h2 id="expiry-title">Saved data clears soon</h2>
         <p>
           Your entered and uploaded data will be deleted and the page will refresh in{' '}
-          <span className="expiry-time">{formatCountdown(remaining)}</span>.
+          <span className="expiry-time">{formatCountdown(remaining ?? 0)}</span>.
         </p>
         <div className="expiry-actions">
           <button type="button" className="btn btn-primary" onClick={extend}>

@@ -209,3 +209,15 @@ export function clearAllStoredData(): void {
     }
   }
 }
+
+/** Whether any user-entered or uploaded data is currently stored. */
+export function hasStoredData(): boolean {
+  for (const { kind, key } of EXPIRING_KEYS) {
+    try {
+      if (area(kind).getItem(key) !== null) return true
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  return false
+}
