@@ -14,10 +14,9 @@ import { getFresh, purgeExpiredData } from '@/lib/storage'
 import { type ExcelData, extractEmployeeCode } from '@/lib/excelUtils'
 import { bulkCenterStats, type CenterPerformanceRow } from '@/lib/bulkPresentation'
 import { type BulkCalculatedData, type BulkResult } from '@/lib/bulkCalculation'
-import { CENTERS } from '@/lib/config'
 import { loadStaffCenters } from '@/lib/utils'
 import { readEnginePreferences } from '@/lib/enginePreferences'
-import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
+import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED, CENTERS } from '@/lib/config'
 import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
 
@@ -149,7 +148,7 @@ export default function Home() {
         const staffResults = Array.isArray(saved?.results) ? saved.results as BulkResult[] : []
         const centerSummary = data && staffResults.length ? bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode) : null
         setOverviewDashboard(centerSummary ? { data: data!, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned, engine: readEnginePreferences().engine } : null)
-      } catch { setOverviewStats(null) }
+      } catch { setOverviewDashboard(null) }
     }
     setScreen(next)
     if (next === 'incentives') setCalcMode('bulk')
