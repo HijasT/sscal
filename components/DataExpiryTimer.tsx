@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { DATA_RETENTION_MS } from '@/lib/config'
-import { clearAllStoredData, extendExpiry, isPersistEnabled, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
+import { clearAllStoredData, extendExpiry, hasStoredData, isPersistEnabled, msUntilNextExpiry, purgeExpiredData } from '@/lib/storage'
 
 const WARN_MS = 60_000
 
@@ -30,7 +30,7 @@ export function DataExpiryTimer({ onOpenSettings }: { onOpenSettings: () => void
   useEffect(() => {
     const tick = () => {
       const left = msUntilNextExpiry()
-      setPersistent(left === null && isPersistEnabled())
+      setPersistent(left === null && isPersistEnabled() && hasStoredData())
       if (left !== null && left <= 0) {
         purgeExpiredData()
         window.location.reload()
