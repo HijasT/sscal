@@ -121,3 +121,31 @@
 .km-empty-report-state b{font-size:11px;color:var(--ink)}
 .km-empty-report-state p{font-size:9px;color:var(--muted);margin:4px 0 0;line-height:1.6}
 @media(max-width:680px){.km-live-upload-panel .km-upload-top{align-items:flex-start;flex-wrap:wrap}.km-live-upload-panel .km-file-button{margin-left:51px}.km-live-upload-panel .km-upload-help{grid-template-columns:1fr}.km-live-upload-panel .km-upload-drop{align-items:flex-start}.km-live-upload-panel .km-file-state{font-size:7px}}
+
+
+/* Individual calculator: preserve the real engine and result model, refresh layout. */
+.km-live-individual-card{padding:0 20px 22px}
+.km-live-individual-card>.km-live-mode-switch{margin:18px 0 16px}
+.km-live-individual-card>.km-individual-heading{padding:0 0 15px;margin:0 0 17px;border-bottom:1px solid var(--line)}
+.km-live-individual-card>.km-individual-heading .card-title{font:700 16px Manrope;color:var(--ink)}
+.km-live-individual-card .km-individual-engine-field{max-width:320px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.km-live-individual-card .km-individual-engine-field label,.km-live-individual-card .km-individual-input-grid label{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.7px;margin-bottom:7px}
+.km-live-individual-card .km-individual-engine-field select,.km-live-individual-card .km-individual-input-grid input,.km-live-individual-card .km-individual-input-grid select{width:100%;height:39px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:11px}
+.km-live-individual-card .km-individual-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+.km-live-individual-card .km-individual-input-grid .form-group{min-width:0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.km-live-individual-card .km-individual-split-panel{margin:17px 0;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.km-live-individual-card .km-individual-split-panel .slider-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.km-live-individual-card .km-individual-split-panel .slider-label{font-size:10px;font-weight:700;color:var(--ink)}
+.km-live-individual-card .km-individual-split-panel input[type=range]{width:100%;accent-color:var(--accent);margin:15px 0}
+.km-live-individual-card .km-individual-split-panel .slider-ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:8px}
+.km-live-individual-card>.btn-block{width:100%;min-height:42px;border-radius:8px;font-weight:700}
+.km-live-individual-card .km-individual-results{margin-top:20px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}
+.km-live-individual-card .km-individual-results .results-header{padding:14px 17px;background:var(--panel2);border-bottom:1px solid var(--line);font:700 12px Manrope;color:var(--ink)}
+.km-live-individual-card .km-individual-results .results-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px}
+.km-live-individual-card .km-individual-results .result-card{padding:12px;border-right:1px solid var(--line);min-width:0}
+.km-live-individual-card .km-individual-results .result-card:last-child{border-right:0}
+.km-live-individual-card .km-individual-results .result-label{font-size:8px;letter-spacing:.7px;font-weight:800;color:var(--muted)}
+.km-live-individual-card .km-individual-results .result-value{font:700 18px Manrope;color:var(--ink);margin-top:7px;overflow-wrap:anywhere}
+.km-live-individual-card .km-individual-results .breakdown-section,.km-live-individual-card .km-individual-results .reverse-calc{margin:12px;padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+@media(max-width:700px){.km-live-individual-card .km-individual-results .results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.km-live-individual-card .km-individual-results .result-card:nth-child(2){border-right:0}.km-live-individual-card .km-individual-results .result-card:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:480px){.km-live-individual-card .km-individual-input-grid{grid-template-columns:1fr}.km-live-individual-card .km-individual-engine-field{max-width:none}}
