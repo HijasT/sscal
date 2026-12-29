@@ -120,6 +120,7 @@
 .km-empty-report-state>span{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--muted);font-size:17px}
 .km-empty-report-state b{font-size:11px;color:var(--ink)}
 .km-empty-report-state p{font-size:9px;color:var(--muted);margin:4px 0 0;line-height:1.6}
+.km-live-upload-panel .km-upload-persist-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;color:var(--muted);font-size:9px}.km-live-upload-panel .km-upload-persist-row button{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--panel);color:var(--ink);font:600 9px 'DM Sans';cursor:pointer}.km-live-upload-panel .km-upload-persist-row button:hover{border-color:var(--error);color:var(--error)}
 @media(max-width:680px){.km-live-upload-panel .km-upload-top{align-items:flex-start;flex-wrap:wrap}.km-live-upload-panel .km-file-button{margin-left:51px}.km-live-upload-panel .km-upload-help{grid-template-columns:1fr}.km-live-upload-panel .km-upload-drop{align-items:flex-start}.km-live-upload-panel .km-file-state{font-size:7px}}
 
 
