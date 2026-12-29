@@ -173,3 +173,30 @@
   .km-overview-empty-icon{width:38px;height:38px}
   .km-overview-empty-state>button{grid-column:2;justify-self:start}
 }
+
+
+/* Concept 02 background correction: keep surfaces neutral and remove the
+   global Material You lavender wash from the legacy app shell. */
+body:has(.km-shell) {
+  background: #f7f8fb;
+}
+body:has(.km-shell).light-mode {
+  --bg-primary: #f7f8fb;
+  --bg-card: #ffffff;
+  --bg-secondary: #f5f6fa;
+  --bg-tertiary: #eef0f4;
+  --surface: #ffffff;
+  --surface-hover: #f5f6fa;
+  --aura-a: transparent;
+  --aura-b: transparent;
+  --aura-c: transparent;
+}
+body:has(.km-shell) .aura {
+  display: none !important;
+}
+.km-overview-welcome {
+  background: linear-gradient(115deg, #ffffff 0%, #f7f8fa 100%);
+}
+.km-overview-module-primary {
+  background: linear-gradient(145deg, #ffffff 0%, #f7f8fa 100%);
+}
