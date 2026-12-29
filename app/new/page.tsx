@@ -37,7 +37,7 @@ const navigation: { id: Screen; label: string; icon: string; group: string }[] =
 function OverviewWorkbookDashboard({ dashboard, onOpenReports }: { dashboard: OverviewDashboard; onOpenReports: () => void }) {
   const { data, sheets, centers, unassigned, engine } = dashboard
   const money = (value: number) => new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(value)
-  const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\\s*20?/, ' '), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
+  const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\\s+\\d{2,4}$/, ''), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
   const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
   const bonusTotal = dashboard.results.reduce((sum, person) => sum + (person.nonDiscountedDubaiItCount ?? 0), 0)
   return (
@@ -235,6 +235,7 @@ export default function Home() {
                 {workbookLoaded && overviewDashboard && (
                   <OverviewWorkbookDashboard dashboard={overviewDashboard} onOpenReports={() => openScreen('incentives')} />
                 )}
+                {(!workbookLoaded || !overviewDashboard) && <>
                 <div className="km-overview-modules km-overview-two-cards">
                   <section className="km-overview-module km-overview-module-primary">
                     <span className="km-overview-module-icon">▤</span>
@@ -266,6 +267,7 @@ export default function Home() {
                   <p>Your workbook, calculations, package selections and exports stay in your browser. Kleon does not require an account, backend or database. Working data follows the existing retention settings.</p>
                   <span className="km-overview-privacy-foot"><i /> ON-DEVICE PROCESSING</span>
                 </section>
+                </>}
               </div>
             )}
 
