@@ -11,12 +11,18 @@ import { Robot } from '@/components/Robot'
 import { DataExpiryTimer } from '@/components/DataExpiryTimer'
 import { MessageModal } from '@/components/MessageModal'
 import { getFresh, purgeExpiredData } from '@/lib/storage'
-import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
+import { type ExcelData, extractEmployeeCode } from '@/lib/excelUtils'
+import { bulkCenterStats, type CenterPerformanceRow } from '@/lib/bulkPresentation'
+import { type BulkCalculatedData, type BulkResult } from '@/lib/bulkCalculation'
+import { loadStaffCenters } from '@/lib/utils'
+import { readEnginePreferences } from '@/lib/enginePreferences'
+import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED, CENTERS } from '@/lib/config'
 import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
 type CalcMode = 'bulk' | 'individual'
+type OverviewDashboard = { data: BulkCalculatedData; results: BulkResult[]; sheets: ExcelData[]; centers: CenterPerformanceRow[]; unassigned: number; engine: 'legacy' | 'scrooge' }
 
 const navigation: { id: Screen; label: string; icon: string; group: string }[] = [
   { id: 'overview', label: 'Overview', icon: '◫', group: 'WORKSPACE' },
@@ -26,13 +32,56 @@ const navigation: { id: Screen; label: string; icon: string; group: string }[] =
   { id: 'about', label: 'About Kleon', icon: 'ⓘ', group: 'PREFERENCES' },
 ]
 
+
+function OverviewWorkbookDashboard({ dashboard, onOpenReports }: { dashboard: OverviewDashboard; onOpenReports: () => void }) {
+  const { data, sheets, centers, unassigned, engine } = dashboard
+  const money = (value: number) => new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(value)
+  const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\s+\d{2,4}$/, ''), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
+  const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
+  return (
+    <div className="km-overview-dashboard">
+      <div className="km-overview-kpis">
+        <article className="km-overview-kpi"><div className="km-overview-kpi-label">TEAM SALES</div><strong>{money(data.teamSales)}</strong><small>{data.staffCount} team members included</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-label">TARGET ACHIEVEMENT</div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-label">INCENTIVE POOL</div><strong>{money(data.totalPool)}</strong><small>Across {data.staffCount} team members</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-label">CONVERTED CLIENTS</div><strong>{data.teamClients}</strong><small>Across all included team members</small></article>
+      </div>
+      <div className="km-overview-dashboard-grid">
+        <section className="km-overview-panel km-overview-sales-chart">
+          <div className="km-overview-panel-head"><div><h2>Sales performance</h2><p>Monthly sales against target</p></div><button type="button" onClick={onOpenReports}>View report ↗</button></div>
+          {chartRows.length ? <div className="km-overview-chart">
+            <div className="km-overview-chart-y"><span>{money(chartMax)}</span><span>{money(chartMax*.75)}</span><span>{money(chartMax*.5)}</span><span>{money(chartMax*.25)}</span><span>AED 0</span></div>
+            <div className="km-overview-chart-plot">
+              <div className="km-overview-chart-grid"><i/><i/><i/><i/><i/></div>
+              <div className="km-overview-chart-columns">{chartRows.map((row,index)=><div className="km-overview-chart-column" key={row.label+index}><div className="km-overview-chart-bars"><i title={`Target ${money(row.target)}`} style={{height:`${Math.max(1,row.target/chartMax*100)}%`}}/><b title={`Sales ${money(row.sales)}`} style={{height:`${Math.max(1,row.sales/chartMax*100)}%`}}/></div><small>{row.label}</small></div>)}</div>
+            </div>
+          </div> : <p className="km-overview-empty">Monthly workbook totals are not available.</p>}
+          <div className="km-overview-chart-legend"><span><i className="target"/>Target</span><span><i className="sales"/>Sales</span></div>
+          <div className="km-overview-chart-foot"><b>{money(data.teamSales)}</b><span>total achieved</span><strong>{data.teamAchievement.toFixed(1)}% of target</strong></div>
+        </section>
+        <section className="km-overview-panel km-overview-engine">
+          <div className="km-overview-panel-head"><div><h2>Incentive engine</h2><p>Current calculation model</p></div><span className="km-overview-active">ACTIVE</span></div>
+          <div className="km-overview-engine-info"><span className="km-overview-engine-icon">{engine === 'scrooge' ? 'S' : 'L'}</span><div><b>{engine === 'scrooge' ? 'Scrooge engine' : 'Legacy engine'}</b><small>Selected incentive calculation policy</small></div></div>
+          <div className="km-overview-engine-status"><span>Calculation status</span><b>● Ready to review</b></div>
+          <button className="km-overview-open-report" type="button" onClick={onOpenReports}>Open incentive reports <span>→</span></button>
+        </section>
+      </div>
+      <section className="km-overview-panel km-overview-centres">
+        <div className="km-overview-panel-head"><div><h2>Centre-wise performance</h2><p>Sales, packages and clients by centre</p></div><button type="button" onClick={onOpenReports}>Full report ↗</button></div>
+        <div className="km-overview-centre-grid">{centers.map(center=><article className="km-overview-centre-card" key={center.key}><div className="km-overview-centre-head"><b>{center.label}</b><strong>{center.revenuePct.toFixed(1)}%</strong></div><strong className="km-overview-centre-sales">{money(center.sales)}</strong><div className="km-overview-centre-bar"><i style={{width:`${Math.max(0,Math.min(100,center.revenuePct))}%`}}/></div><div className="km-overview-centre-metrics"><span><b>{center.packages}</b> Packages</span><span><b>{center.clients}</b> Clients</span></div><button type="button" onClick={onOpenReports}>View centre report ↗</button></article>)}</div>
+        {unassigned > 0 && <p className="km-overview-unassigned">{unassigned} staff member{unassigned===1?'':'s'} not mapped to a centre.</p>}
+      </section>
+    </div>
+  )
+}
+
 export default function Home() {
   const [screen, setScreen] = useState<Screen>('overview')
   const [calcMode, setCalcMode] = useState<CalcMode>('bulk')
   const [theme, setTheme] = useState<'light' | 'dark'>(DEFAULT_THEME)
   const [robotEnabled, setRobotEnabled] = useState(DEFAULT_ROBOT_ENABLED)
   const [workbookLoaded, setWorkbookLoaded] = useState(false)
-  const [overviewStats, setOverviewStats] = useState<{ teamSales: number; teamAchievement: number; totalPool: number; staffCount: number } | null>(null)
+  const [overviewDashboard, setOverviewDashboard] = useState<OverviewDashboard | null>(null)
   const topbarRef = useRef<HTMLDivElement>(null)
   const title = navigation.find(item => item.id === screen)?.label ?? 'Overview'
 
@@ -49,11 +98,16 @@ export default function Home() {
     try {
       const raw = getFresh('local', 'sic_bulk_upload')
       const saved = raw ? JSON.parse(raw) : null
-      setWorkbookLoaded(Array.isArray(saved?.excelData) && saved.excelData.length > 0)
+      const sheets: ExcelData[] = Array.isArray(saved?.excelData) ? saved.excelData : []
+      setWorkbookLoaded(sheets.length > 0)
       const resultsRaw = getFresh('local', 'sic_bulk_results')
       const results = resultsRaw ? JSON.parse(resultsRaw) : null
-      const data = results?.calculatedData
-      setOverviewStats(data && Number.isFinite(data.teamSales) && Number.isFinite(data.teamAchievement) && Number.isFinite(data.totalPool) && Number.isFinite(data.staffCount) ? { teamSales: data.teamSales, teamAchievement: data.teamAchievement, totalPool: data.totalPool, staffCount: data.staffCount } : null)
+      const data = results?.calculatedData as BulkCalculatedData | undefined
+      const staffResults = Array.isArray(results?.results) ? results.results as BulkResult[] : []
+      if (data && staffResults.length) {
+        const centerSummary = bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode)
+        setOverviewDashboard(centerSummary ? { data, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned, engine: readEnginePreferences().engine } : null)
+      } else setOverviewDashboard(null)
     } catch {
       setWorkbookLoaded(false)
     }
@@ -84,11 +138,17 @@ export default function Home() {
   const openScreen = (next: Screen) => {
     if (next === 'overview') {
       try {
+        const uploadRaw = getFresh('local', 'sic_bulk_upload')
+        const upload = uploadRaw ? JSON.parse(uploadRaw) : null
+        const sheets: ExcelData[] = Array.isArray(upload?.excelData) ? upload.excelData : []
+        setWorkbookLoaded(sheets.length > 0)
         const raw = getFresh('local', 'sic_bulk_results')
         const saved = raw ? JSON.parse(raw) : null
-        const data = saved?.calculatedData
-        setOverviewStats(data && Number.isFinite(data.teamSales) && Number.isFinite(data.teamAchievement) && Number.isFinite(data.totalPool) && Number.isFinite(data.staffCount) ? { teamSales: data.teamSales, teamAchievement: data.teamAchievement, totalPool: data.totalPool, staffCount: data.staffCount } : null)
-      } catch { setOverviewStats(null) }
+        const data = saved?.calculatedData as BulkCalculatedData | undefined
+        const staffResults = Array.isArray(saved?.results) ? saved.results as BulkResult[] : []
+        const centerSummary = data && staffResults.length ? bulkCenterStats(staffResults, data, loadStaffCenters(), CENTERS, extractEmployeeCode) : null
+        setOverviewDashboard(centerSummary ? { data: data!, results: staffResults, sheets, centers: centerSummary.rows, unassigned: centerSummary.unassigned, engine: readEnginePreferences().engine } : null)
+      } catch { setOverviewDashboard(null) }
     }
     setScreen(next)
     if (next === 'incentives') setCalcMode('bulk')
@@ -170,14 +230,10 @@ export default function Home() {
 
             {screen === 'overview' && (
               <div className="km-overview-v16">
-                {workbookLoaded && overviewStats && (
-                  <div className="km-overview-stats" aria-label="Workbook summary">
-                    <article className="km-overview-stat"><small>TEAM SALES</small><strong>{new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(overviewStats.teamSales)}</strong><span>Sales achieved</span></article>
-                    <article className="km-overview-stat"><small>TEAM ACHIEVEMENT</small><strong>{overviewStats.teamAchievement.toFixed(1)}%</strong><span>Against team target</span></article>
-                    <article className="km-overview-stat"><small>INCENTIVE POOL</small><strong>{new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(overviewStats.totalPool)}</strong><span>Total pool</span></article>
-                    <article className="km-overview-stat"><small>STAFF INCLUDED</small><strong>{overviewStats.staffCount}</strong><span>In current calculation</span></article>
-                  </div>
+                {workbookLoaded && overviewDashboard && (
+                  <OverviewWorkbookDashboard dashboard={overviewDashboard} onOpenReports={() => openScreen('incentives')} />
                 )}
+                {(!workbookLoaded || !overviewDashboard) && <>
                 <div className="km-overview-modules km-overview-two-cards">
                   <section className="km-overview-module km-overview-module-primary">
                     <span className="km-overview-module-icon">▤</span>
@@ -209,6 +265,7 @@ export default function Home() {
                   <p>Your workbook, calculations, package selections and exports stay in your browser. Kleon does not require an account, backend or database. Working data follows the existing retention settings.</p>
                   <span className="km-overview-privacy-foot"><i /> ON-DEVICE PROCESSING</span>
                 </section>
+                </>}
               </div>
             )}
 
