@@ -60,8 +60,8 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
       <div className="km-overview-kpis">
         <article className="km-overview-kpi km-overview-kpi-sales"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TEAM SALES</span><span className="km-overview-kpi-icon purple" aria-hidden="true">↗</span></div><strong>{money(data.teamSales)}</strong><div className="km-overview-kpi-foot"><span className={salesDelta === null ? '' : salesDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(salesDelta)}</span></div><div className="km-overview-mini-bars" aria-hidden="true">{chartRows.slice(-12).map((row,i)=><i key={row.sort} style={{height:`${Math.max(8,row.sales/chartMax*100)}%`}}/>)}</div></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TARGET ACHIEVEMENT</span><span className="km-overview-kpi-icon green" aria-hidden="true">◎</span></div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-kpi-foot"><span className={achievementDelta === null ? '' : achievementDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(achievementDelta)}</span></div><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong><div className="km-overview-kpi-foot"><span>Earned only after reaching a target tier</span></div><small>Across {data.staffCount} team members</small></article>
-        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong><div className="km-overview-kpi-foot"><span>Current calculation</span></div><small>Across all included team members</small></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong></article>
+        <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong></article>
       </div>
       <div className="km-overview-dashboard-grid">
         <section className="km-overview-panel km-overview-sales-chart">
@@ -71,7 +71,7 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
             <div className="km-overview-chart-plot"><div className="km-overview-chart-grid"><i/><i/><i/><i/><i/></div><div className="km-overview-chart-columns">{chartRows.map(row=><div className="km-overview-chart-column" key={row.sort}><div className="km-overview-chart-bars"><i title={`Target ${money(row.target)}`} style={{height:`${Math.max(1,row.target/chartMax*100)}%`}}/><b title={`Sales ${money(row.sales)}`} style={{height:`${Math.max(1,row.sales/chartMax*100)}%`}}/></div><small>{row.label}</small></div>)}</div></div>
           </div> : <p className="km-overview-empty">Monthly workbook totals are not available.</p>}
           <div className="km-overview-chart-legend"><span><i className="target"/>Target</span><span><i className="sales"/>Sales</span></div>
-          <div className="km-overview-chart-foot"><b>{money(data.teamSales)}</b><span>total achieved</span><strong>{data.teamAchievement.toFixed(1)}% of target</strong></div>
+          <div className="km-overview-chart-foot"><span>Total target <b>{money(data.target)}</b></span><span>Sales achieved <b>{money(data.teamSales)}</b></span><strong>{data.teamAchievement.toFixed(1)}% achieved</strong></div>
         </section>
         <section className="km-overview-panel km-overview-engine">
           <div className="km-overview-panel-head"><div><h2>Quick access</h2><p>Continue with your team workflow</p></div></div>
@@ -182,7 +182,7 @@ export default function Home() {
   return (
     <>
       {robotEnabled && screen !== 'assistant' && <Robot />}
-      <main className="km-shell">
+      <main className={`km-shell${theme === 'dark' ? ' km-dark' : ''}`}>
         <aside className="km-sidebar" aria-label="Main navigation">
           <div className="km-brand">
             <div className="km-brand-mark">k</div>
@@ -224,10 +224,9 @@ export default function Home() {
               <span className="km-local"><i /> Local mode</span>
               <span className="km-beta-pill">Beta {BETA_VERSION}</span>
               <span className="km-expiry"><DataExpiryTimer showPersistentStatus onOpenSettings={() => openScreen('settings')} /></span>
-              <button className="km-icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
-                {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+              <button className="km-icon-btn" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>
+                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
               </button>
-              <span className="km-user">K</span>
             </div>
           </div>
 
