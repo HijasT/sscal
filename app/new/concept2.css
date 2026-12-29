@@ -236,3 +236,64 @@ body:has(.km-shell) .aura {
 .km-overview-card-status{grid-column:1/-1;grid-row:2;align-self:end;margin-top:0;padding-top:14px}
 @media(max-width:1000px){.km-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.km-overview-stats{gap:9px}.km-overview-stat{padding:13px}.km-overview-stat strong{font-size:19px}.km-overview-two-cards .km-overview-module{grid-template-columns:38px minmax(0,1fr);padding:18px;gap:12px}.km-overview-two-cards .km-overview-module-icon{width:38px;height:38px}}
+
+
+/* Beta 3 — workbook-backed Overview dashboard, using only saved calculations
+   and uploaded sheet totals. No sample or synthetic performance data. */
+.km-overview-dashboard{display:grid;gap:16px}
+.km-overview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.km-overview-kpi,.km-overview-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
+.km-overview-kpi{padding:17px 18px;min-height:126px}
+.km-overview-kpi-label{font-size:9px;letter-spacing:1.1px;font-weight:800;color:#8992a2}
+.km-overview-kpi>strong{display:block;margin:12px 0 6px;font:800 clamp(20px,2.1vw,27px) Manrope,sans-serif;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
+.km-overview-kpi>small{font-size:10px;color:var(--muted)}
+.km-overview-progress,.km-overview-centre-bar{height:5px;border-radius:8px;background:#edf0f5;overflow:hidden;margin:11px 0 7px}
+.km-overview-progress i,.km-overview-centre-bar i{display:block;height:100%;border-radius:8px;background:#20a17b}
+.km-overview-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:16px}
+.km-overview-panel{padding:18px 19px}
+.km-overview-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.km-overview-panel-head h2{margin:0 0 4px;font:700 14px Manrope,sans-serif;color:var(--ink)}
+.km-overview-panel-head p{margin:0;color:var(--muted);font-size:10px}
+.km-overview-panel-head button,.km-overview-centre-card button{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
+.km-overview-chart{height:190px;display:flex;gap:10px;margin-top:16px}
+.km-overview-chart-y{width:54px;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:20px;color:#9aa2b0;font-size:8px;text-align:right}
+.km-overview-chart-plot{position:relative;flex:1;min-width:0}
+.km-overview-chart-grid{position:absolute;inset:0 0 20px;display:flex;flex-direction:column;justify-content:space-between}
+.km-overview-chart-grid i{height:1px;background:#f0f1f5}
+.km-overview-chart-columns{height:100%;display:flex;justify-content:space-around;gap:8px}
+.km-overview-chart-column{position:relative;z-index:1;display:flex;flex:1;min-width:0;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;color:#929aaa}
+.km-overview-chart-bars{height:calc(100% - 20px);width:min(48px,80%);display:flex;align-items:flex-end;justify-content:center;gap:5px}
+.km-overview-chart-bars i,.km-overview-chart-bars b{display:block;flex:1;max-width:15px;min-height:2px;border-radius:4px 4px 0 0;background:#d6d3f5}
+.km-overview-chart-bars b{background:#665ed0}
+.km-overview-chart-column small{font-size:9px;white-space:nowrap}
+.km-overview-chart-legend{display:flex;justify-content:flex-end;gap:14px;margin-top:8px;color:var(--muted);font-size:9px}
+.km-overview-chart-legend span{display:flex;align-items:center;gap:6px}
+.km-overview-chart-legend i{width:7px;height:7px;border-radius:2px;background:#665ed0}
+.km-overview-chart-legend i.target{background:#d6d3f5}
+.km-overview-chart-foot{display:flex;align-items:baseline;gap:5px;border-top:1px solid var(--line);padding-top:11px;margin-top:10px;font-size:10px;color:var(--muted)}
+.km-overview-chart-foot b{font-size:12px;color:var(--ink)}
+.km-overview-chart-foot strong{margin-left:auto;color:var(--green);font-size:10px}
+.km-overview-active{padding:5px 8px;border-radius:20px;background:var(--green-soft);color:var(--green);font-size:8px;font-weight:800;letter-spacing:.7px}
+.km-overview-engine-info{display:flex;align-items:center;gap:10px;margin-top:20px;padding:13px;border-radius:8px;background:var(--panel2)}
+.km-overview-engine-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:800 17px Manrope}
+.km-overview-engine-info b,.km-overview-engine-info small{display:block}
+.km-overview-engine-info b{font-size:11px;color:var(--ink)}
+.km-overview-engine-info small{margin-top:2px;font-size:9px;color:var(--muted)}
+.km-overview-engine-status{display:flex;justify-content:space-between;gap:8px;margin:17px 0;color:var(--muted);font-size:10px}
+.km-overview-engine-status b{color:var(--green);font-size:9px}
+.km-overview-open-report{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent);text-align:left;font-size:11px;font-weight:700}
+.km-overview-open-report span{float:right}
+.km-overview-centres{padding-bottom:16px}
+.km-overview-centre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px}
+.km-overview-centre-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.km-overview-centre-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px}
+.km-overview-centre-head b{color:var(--ink)}
+.km-overview-centre-head strong{color:var(--green);font-size:10px}
+.km-overview-centre-sales{display:block;margin-top:12px;color:var(--ink);font:800 20px Manrope,sans-serif;letter-spacing:-.5px}
+.km-overview-centre-metrics{display:flex;gap:18px;color:var(--muted);font-size:9px;margin:11px 0}
+.km-overview-centre-metrics b{color:var(--ink);font-size:11px;margin-right:3px}
+.km-overview-centre-card button{padding:0}
+.km-overview-unassigned{margin:12px 0 0;color:var(--muted);font-size:10px}
+.km-overview-empty{color:var(--muted);font-size:11px;padding:35px 0;text-align:center}
+@media(max-width:1050px){.km-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.km-overview-dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.km-overview-centre-grid{grid-template-columns:1fr}.km-overview-kpis{gap:9px}.km-overview-kpi{padding:13px;min-height:112px}.km-overview-kpi>strong{font-size:19px}.km-overview-chart{height:160px}.km-overview-chart-y{width:44px}.km-overview-panel{padding:15px}.km-overview-chart-foot{flex-wrap:wrap}}
