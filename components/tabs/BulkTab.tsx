@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { parseExcelFile, pickDefaultMonth, type ExcelData } from '@/lib/excelUtils'
 import { BulkResultsView } from './BulkResultsView'
 import { BarChartIcon, UploadIcon } from '@/components/icons'
-import { getFresh, setFresh, clearFresh } from '@/lib/storage'
+import { getFresh, setFresh, clearFresh, setBulkTestDataPersistent } from '@/lib/storage'
 import { notify } from '@/lib/notify'
 import { scopeUploadWarnings } from '@/lib/uploadWarningScope'
 
@@ -133,6 +133,9 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
 
     try {
       const data = await parseExcelFile(uploadedFile)
+      // The user's explicit test upload is retained on this browser (including
+      // its computed report) until they clear it. No workbook is sent to a server.
+      setBulkTestDataPersistent(true)
       setExcelData(data)
       // Surface data-quality warnings (broken "#REF!" totals, a missing TARGET)
       // in the app-wide popup — a flat banner gets ignored. The file still loads.
@@ -145,7 +148,8 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
       // back to the previous month if the current one has no usable data.
       // Results then calculate automatically (see BulkResultsView).
       setViewMode('monthly')
-      const { month, year } = pickDefaultMonth(data)
+      const novemberTestSheet = data.find(sheet => /^Nov\\s*26$/i.test(sheet.sheetName.trim()))
+      const { month, year } = novemberTestSheet ? { month: 'Nov', year: '26' } : pickDefaultMonth(data)
       setSelectedMonth(month)
       setSelectedYear(year)
     } catch (error) {
@@ -155,6 +159,16 @@ export function BulkTab({ modeSwitch }: { modeSwitch?: ReactNode }) {
     } finally {
       setIsProcessing(false)
     }
+  }
+
+  const clearTestWorkbook = () => {
+    if (!window.confirm('Clear the saved test workbook and its calculated report from this browser?')) return
+    clearFresh('local', STORAGE_KEY)
+    clearFresh('local', 'sic_bulk_results')
+    setBulkTestDataPersistent(false)
+    setExcelData([])
+    setParseWarnings([])
+    setAvailableYears([])
   }
 
   return (
