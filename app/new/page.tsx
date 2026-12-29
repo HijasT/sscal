@@ -37,7 +37,7 @@ const navigation: { id: Screen; label: string; icon: string; group: string }[] =
 function OverviewWorkbookDashboard({ dashboard, onOpenReports }: { dashboard: OverviewDashboard; onOpenReports: () => void }) {
   const { data, sheets, centers, unassigned, engine } = dashboard
   const money = (value: number) => new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(value)
-  const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\\s+\\d{2,4}$/, ''), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
+  const chartRows = sheets.slice(-6).map(sheet => ({ label: sheet.sheetName.replace(/\s+\d{2,4}$/, ''), sales: sheet.teamTotal.sales, target: sheet.target })).filter(row => Number.isFinite(row.sales) && Number.isFinite(row.target))
   const chartMax = Math.max(1, ...chartRows.flatMap(row => [row.sales, row.target]))
   return (
     <div className="km-overview-dashboard">
