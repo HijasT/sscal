@@ -463,3 +463,5 @@ body:has(.km-shell) .aura {
 .km-dark .km-overview-kpi-icon.amber{background:#40352a;color:#efc27f}
 .km-dark .km-overview-kpi-icon.blue{background:#27384b;color:#9bc5f3}
 @media(max-width:560px){.km-overview-chart-foot{gap:8px}.km-overview-chart-foot strong{margin-left:0}}
+
+.km-overview-chart-legend i.missed{background:#d85b62}
