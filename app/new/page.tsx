@@ -81,7 +81,7 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
             <div className="km-overview-chart-y"><span>{money(chartMax)}</span><span>{money(chartMax*.75)}</span><span>{money(chartMax*.5)}</span><span>{money(chartMax*.25)}</span><span>AED 0</span></div>
             <div className="km-overview-chart-plot"><div className="km-overview-chart-grid"><i/><i/><i/><i/><i/></div><div className="km-overview-chart-columns">{chartRows.map(row=><div className="km-overview-chart-column" key={row.sort}><div className="km-overview-chart-bars"><i title={`Target ${money(row.target)}`} style={{height:`${Math.max(1,row.target/chartMax*100)}%`}}/><b className={row.target > 0 && row.sales / row.target * 100 < minimumTier ? 'tier-missed' : ''} title={`Sales ${money(row.sales)}${row.target > 0 && row.sales / row.target * 100 < minimumTier ? ' · below first incentive tier' : ''}`} style={{height:`${Math.max(1,row.sales/chartMax*100)}%`}}/></div><small>{row.label}</small></div>)}</div></div>
           </div> : <p className="km-overview-empty">Monthly workbook totals are not available.</p>}
-          <div className="km-overview-chart-legend"><span><i className="target"/>Target</span><span><i className="sales"/>Sales</span></div>
+          <div className="km-overview-chart-legend"><span><i className="target"/>Target</span><span><i className="sales"/>Sales</span><span><i className="missed"/>Below incentive tier</span></div>
           <div className="km-overview-chart-foot"><span>12-month target <b>{money(chartTargetTotal)}</b></span><span>12-month sales <b>{money(chartSalesTotal)}</b></span><strong>{chartAchievement.toFixed(1)}% achieved</strong></div>
         </section>
         <section className="km-overview-panel km-overview-engine">
