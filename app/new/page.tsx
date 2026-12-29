@@ -14,6 +14,7 @@ import { purgeExpiredData } from '@/lib/storage'
 import { APP_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED } from '@/lib/config'
 import { MoonIcon, SunIcon } from '@/components/icons'
 import '../mockup/mockup.css'
+import '../mockup/experience.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
 type CalcMode = 'bulk' | 'individual'
