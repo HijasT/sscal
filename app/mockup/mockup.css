@@ -87,3 +87,37 @@
 .km-live-privacy-panel .km-overview-privacy-foot{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:8px;letter-spacing:.8px;font-weight:800;color:#16866b}
 @media(max-width:900px){.km-overview-modules{grid-template-columns:1fr}.km-overview-lower{grid-template-columns:1fr}}
 @media(max-width:620px){.km-overview-welcome{align-items:flex-start;flex-direction:column;padding:20px}.km-overview-welcome h2{font-size:22px}.km-overview-module{padding:16px;flex-wrap:wrap}.km-overview-module>strong{margin-left:57px}.km-overview-empty-state{align-items:flex-start;flex-wrap:wrap}.km-overview-empty-state>button{margin-left:49px}}
+
+
+/* Bulk reporting live UI refinements. */
+.km-live-bulk-card{padding:0 0 20px;overflow:hidden}
+.km-live-bulk-card>.km-live-mode-switch{margin:18px 20px 16px}
+.km-live-bulk-card>.card-header{padding:0 22px 16px;margin:0}
+.km-live-bulk-card>.card-header .card-title{font:700 16px Manrope;display:flex;align-items:center;gap:9px}
+.km-live-bulk-card>.card-header .card-description{font-size:11px;color:var(--muted);margin-top:5px}
+.km-live-upload-panel{margin:0 20px 16px!important;padding:18px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:11px!important;box-shadow:var(--shadow)}
+.km-live-upload-panel .km-upload-top{display:flex;align-items:center;gap:12px}
+.km-live-upload-panel .km-upload-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:18px}
+.km-live-upload-panel .km-upload-copy{min-width:0;flex:1}
+.km-live-upload-panel .km-upload-copy h3{font:700 13px Manrope;margin:0 0 4px;color:var(--ink)}
+.km-live-upload-panel .km-upload-copy h3 span{font:800 8px 'DM Sans';letter-spacing:.8px;color:var(--green);background:var(--green-soft);padding:4px 6px;border-radius:4px;margin-left:5px}
+.km-live-upload-panel .km-upload-copy p{font-size:10px;color:var(--muted);margin:0}
+.km-live-upload-panel .km-file-button{margin-left:auto;position:relative;overflow:hidden;white-space:nowrap;border-radius:7px;padding:10px 13px;background:var(--accent);color:white;font-size:10px;font-weight:700}
+.km-live-upload-panel .km-file-button input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.km-live-upload-panel .km-upload-drop{display:flex;align-items:center;gap:11px;margin-top:15px;padding:13px;border:1px dashed #cfd2e1;border-radius:8px;background:var(--bg)}
+.km-live-upload-panel .km-upload-cloud{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--accent);font-size:18px}
+.km-live-upload-panel .km-upload-drop b{display:block;font-size:10px;color:var(--ink)}
+.km-live-upload-panel .km-upload-drop small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.km-live-upload-panel .km-file-state{margin-left:auto;color:var(--green);font-size:8px;font-weight:800;letter-spacing:.8px}
+.km-live-upload-panel .km-upload-help{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.km-live-upload-panel .km-upload-help>div:first-child>b{font-size:10px;color:var(--ink)}
+.km-live-upload-panel .km-upload-help ol{padding-left:17px;margin:6px 0 0;color:var(--muted);font-size:9px;line-height:1.8}
+.km-live-upload-panel .km-upload-help ol b{color:var(--ink);font-size:9px}
+.km-live-upload-panel .km-upload-note{display:flex;gap:8px;align-items:flex-start;background:var(--accent-soft);border-radius:7px;padding:10px;color:var(--accent)}
+.km-live-upload-panel .km-upload-note>span{font-size:15px}
+.km-live-upload-panel .km-upload-note p{font-size:9px;line-height:1.6;margin:0;color:var(--muted)}
+.km-empty-report-state{display:flex;align-items:center;gap:12px;margin:0 20px;padding:17px;border:1px dashed var(--line);border-radius:9px;background:var(--bg)}
+.km-empty-report-state>span{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--muted);font-size:17px}
+.km-empty-report-state b{font-size:11px;color:var(--ink)}
+.km-empty-report-state p{font-size:9px;color:var(--muted);margin:4px 0 0;line-height:1.6}
+@media(max-width:680px){.km-live-upload-panel .km-upload-top{align-items:flex-start;flex-wrap:wrap}.km-live-upload-panel .km-file-button{margin-left:51px}.km-live-upload-panel .km-upload-help{grid-template-columns:1fr}.km-live-upload-panel .km-upload-drop{align-items:flex-start}.km-live-upload-panel .km-file-state{font-size:7px}}
