@@ -149,3 +149,25 @@
 .km-live-individual-card .km-individual-results .breakdown-section,.km-live-individual-card .km-individual-results .reverse-calc{margin:12px;padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 @media(max-width:700px){.km-live-individual-card .km-individual-results .results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.km-live-individual-card .km-individual-results .result-card:nth-child(2){border-right:0}.km-live-individual-card .km-individual-results .result-card:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 @media(max-width:480px){.km-live-individual-card .km-individual-input-grid{grid-template-columns:1fr}.km-live-individual-card .km-individual-engine-field{max-width:none}}
+
+
+/* Consistent v16 surfaces for the existing Sale Assistant, Settings and About tools. */
+.km-live-assistant>.card,.km-live-settings>.card,.km-live-settings>details.card,.km-live-about>.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--ink);overflow:hidden}
+.km-live-assistant>.card>.card-header,.km-live-about>.card>.card-header{padding:19px 21px;border-bottom:1px solid var(--line)}
+.km-live-assistant>.card>.card-header .card-title,.km-live-about>.card>.card-header .card-title{font:700 16px Manrope;color:var(--ink)}
+.km-live-assistant .sa-notice{border-radius:9px}
+.km-live-assistant .sa{padding:0 18px 18px}
+.km-live-settings{display:grid;gap:14px}
+.km-live-settings .settings-section{margin:0}
+.km-live-settings .settings-summary{padding:17px 19px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.km-live-settings .settings-summary .card-title{font:700 14px Manrope;color:var(--ink)}
+.km-live-settings .settings-body{padding:19px}
+.km-live-settings .settings-toggle-row{padding:15px 0;border-bottom:1px solid var(--line)}
+.km-live-settings .settings-toggle-row:last-child{border-bottom:0}
+.km-live-settings .settings-toggle-label{font-size:11px;font-weight:700;color:var(--ink)}
+.km-live-settings .settings-toggle-desc{font-size:10px;line-height:1.6;color:var(--muted);max-width:650px}
+.km-live-about>.card{padding:20px}
+.km-live-about>.card>div:first-child{padding:0!important}
+.km-live-about h2,.km-live-about h4{font-family:Manrope;color:var(--ink)}
+.km-live-about p{color:var(--muted)}
+@media(max-width:640px){.km-live-assistant .sa{padding:0 10px 12px}.km-live-settings .settings-body{padding:13px}.km-live-about>.card{padding:14px}}
