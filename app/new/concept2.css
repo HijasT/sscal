@@ -385,3 +385,6 @@ body:has(.km-shell) .aura {
   .km-overview-panel{padding:13px}
   .km-overview-panel-head{flex-wrap:wrap}
 }
+
+.km-beta-pill{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.35px;white-space:nowrap}
+@media(max-width:560px){.km-beta-pill{font-size:8px;padding:4px 6px}.km-top-actions{gap:5px}}
