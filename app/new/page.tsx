@@ -199,7 +199,7 @@ export default function Home() {
       <main className={`km-shell${theme === 'dark' ? ' km-dark' : ''}`}>
         <aside className="km-sidebar" aria-label="Main navigation">
           <div className="km-brand">
-            <div className="km-brand-mark">k</div>
+            <div className="km-brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="15" fill="#7469D8"/><path d="M19 14V50M19 34L39 17M27 30L45 50" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
             <div><strong>kleon</strong><small>SALES INTELLIGENCE</small></div>
           </div>
           {screen !== 'overview' && screen !== 'assistant' && screen !== 'incentives' && <div className="km-workspace">
