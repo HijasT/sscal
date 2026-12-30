@@ -209,16 +209,18 @@ export default function Home() {
           </div>}
           <div className="km-nav-group">
             {navigation.map(item => (
-              <button key={item.id} onClick={() => openScreen(item.id)} className={screen === item.id ? 'active' : ''}>
-                <span className="km-nav-icon">{item.icon === 'sparkles' ? <SparklesIcon /> : item.icon === 'settings' ? <SettingsIcon /> : item.icon}</span>{item.label}
-                {item.id === 'incentives' && <span className="km-nav-dot" />}
-              </button>
+              <div className={item.id === 'assistant' ? 'km-nav-item km-nav-item-assistant' : 'km-nav-item'} key={item.id}>
+                <button onClick={() => openScreen(item.id)} className={screen === item.id ? 'active' : ''}>
+                  <span className="km-nav-icon">{item.icon === 'sparkles' ? <SparklesIcon /> : item.icon === 'settings' ? <SettingsIcon /> : item.icon}</span>{item.label}
+                  {item.id === 'incentives' && <span className="km-nav-dot" />}
+                </button>
+                {item.id === 'assistant' && screen === 'assistant' && <div className="km-nav-tools" aria-label="Sale Assistant tools">
+                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'compare'}))}>Package comparison</button>
+                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'suggest'}))}>Package suggestion</button>
+                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'picker'}))}>Package picker</button>
+                </div>}
+              </div>
             ))}
-            {screen === 'assistant' && <div className="km-nav-tools" aria-label="Sale Assistant tools">
-              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'compare'}))}>Package comparison</button>
-              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'suggest'}))}>Package suggestion</button>
-              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'picker'}))}>Package picker</button>
-            </div>}
           </div>
           <div className="km-sidebar-bottom">
             <div className="km-privacy">
