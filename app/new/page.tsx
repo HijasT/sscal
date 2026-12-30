@@ -70,7 +70,7 @@ function OverviewWorkbookDashboard({ dashboard, onOpenReports, onOpenAssistant }
     return (
     <div className="km-overview-dashboard">
       <div className="km-overview-kpis">
-        <article className="km-overview-kpi km-overview-kpi-sales"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TEAM SALES</span><span className="km-overview-kpi-icon purple" aria-hidden="true">↗</span></div><strong>{money(data.teamSales)}</strong><div className="km-overview-kpi-foot"><span className={salesDeltaAmount === null ? '' : salesDeltaAmount >= 0 ? 'km-positive' : 'km-negative'}>{salesDeltaAmount === null ? 'Comparison unavailable' : `${salesDeltaAmount >= 0 ? '+' : '−'}${money(Math.abs(salesDeltaAmount))} vs prior available month`}</span></div><div className="km-overview-mini-bars" aria-hidden="true">{chartRows.slice(-12).map((row,i)=><i key={row.sort} style={{height:`${Math.max(8,row.sales/chartMax*100)}%`}}/>)}</div></article>
+        <article className="km-overview-kpi km-overview-kpi-sales"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TEAM SALES</span><span className="km-overview-kpi-icon purple" aria-hidden="true">↗</span></div><strong>{money(data.teamSales)}</strong><div className="km-overview-kpi-foot"><span className={salesDeltaAmount === null ? '' : salesDeltaAmount >= 0 ? 'km-positive' : 'km-negative'}>{salesDeltaAmount === null ? 'Comparison unavailable' : `${salesDeltaAmount >= 0 ? '+' : '−'}${money(Math.abs(salesDeltaAmount))} vs ${previous?.sheetName ?? 'previous month'}`}</span></div><div className="km-overview-mini-bars" aria-hidden="true">{chartRows.slice(-12).map((row,i)=><i key={row.sort} style={{height:`${Math.max(8,row.sales/chartMax*100)}%`}}/>)}</div></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">TARGET ACHIEVEMENT</span><span className="km-overview-kpi-icon green" aria-hidden="true">◎</span></div><strong>{data.teamAchievement.toFixed(1)}%</strong><div className="km-overview-kpi-foot"><span className={achievementDelta === null ? '' : achievementDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(achievementDelta)}</span></div><div className="km-overview-progress"><i style={{ width: `${Math.max(0, Math.min(100, data.teamAchievement))}%` }} /></div><small>{money(data.teamSales)} of {money(data.target)}</small></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">INCENTIVE POOL</span><span className="km-overview-kpi-icon amber" aria-hidden="true">◈</span></div><strong>{money(incentivePool)}</strong><div className="km-overview-kpi-foot"><span className={incentivePoolDelta === null ? '' : incentivePoolDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(incentivePoolDelta)}</span></div></article>
         <article className="km-overview-kpi"><div className="km-overview-kpi-top"><span className="km-overview-kpi-label">CONVERTED CLIENTS</span><span className="km-overview-kpi-icon blue" aria-hidden="true">✳</span></div><strong>{data.teamClients}</strong><div className="km-overview-kpi-foot"><span className={clientsDelta === null ? '' : clientsDelta >= 0 ? 'km-positive' : 'km-negative'}>{deltaLabel(clientsDelta)}</span></div></article>
@@ -205,26 +205,19 @@ export default function Home() {
             <div><b>Personal workspace</b><small>Workspace</small></div>
             <span className="km-chevron">⌄</span>
           </div>}
-          {['WORKSPACE', 'TOOLS', 'PREFERENCES'].map(group => (
-            <div className="km-nav-group" key={group}>
-              <p>{group}</p>
-              {navigation.filter(item => item.group === group).map(item => (
-                <button key={item.id} onClick={() => openScreen(item.id)} className={screen === item.id ? 'active' : ''}>
-                  <span className="km-nav-icon">{item.icon === 'sparkles' ? <SparklesIcon /> : item.icon === 'settings' ? <SettingsIcon /> : item.icon}</span>{item.label}
-                  {item.id === 'incentives' && <span className="km-nav-dot" />}
-                </button>
-              ))}
-            </div>
-          ))}
+          <div className="km-nav-group">
+            {navigation.map(item => (
+              <button key={item.id} onClick={() => openScreen(item.id)} className={screen === item.id ? 'active' : ''}>
+                <span className="km-nav-icon">{item.icon === 'sparkles' ? <SparklesIcon /> : item.icon === 'settings' ? <SettingsIcon /> : item.icon}</span>{item.label}
+                {item.id === 'incentives' && <span className="km-nav-dot" />}
+              </button>
+            ))}
+          </div>
           <div className="km-sidebar-bottom">
             <div className="km-privacy">
               <span className="km-lock">◈</span>
               <div><b>Your data stays yours</b><small>100% local processing</small></div>
               <span className="km-check">✓</span>
-            </div>
-            <div className="km-profile">
-              <div className="km-profile-avatar">K</div>
-              <div><b>Personal workspace</b><small>Beta {BETA_VERSION}</small></div>
             </div>
           </div>
         </aside>
