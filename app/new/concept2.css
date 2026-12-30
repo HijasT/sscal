@@ -480,3 +480,12 @@ body:has(.km-shell) .aura {
 .km-dark .km-overview-chart-legend i.missed{background:#ff858d}
 .km-icon-btn svg{width:19px;height:19px;stroke-width:2.1}
 .km-icon-btn{border-radius:9px}
+
+/* Overview refinement — flat SVG KPI icons and distinct dark chart series. */
+.km-overview-kpi-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.km-dark .km-overview-chart-bars i{background:#58b9a6}
+.km-dark .km-overview-chart-bars b{background:#a99bff}
+.km-dark .km-overview-chart-bars b.tier-missed{background:#ff8f86}
+.km-dark .km-overview-chart-legend i.target{background:#58b9a6}
+.km-dark .km-overview-chart-legend i.sales{background:#a99bff}
+.km-dark .km-overview-chart-legend i.missed{background:#ff8f86}
