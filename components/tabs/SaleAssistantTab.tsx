@@ -447,6 +447,27 @@ export function SaleAssistantTab() {
           <span>Everything runs locally in your browser and works offline. No data is ever sent out.</span>
         </p>
 
+
+        {/* Persistent quote — selection and per-line discounts stay available while browsing. */}
+        <aside className="sa-sticky-quote" aria-labelledby="sa-quote-title">
+          <div className="sa-sticky-quote-head">
+            <div><h3 id="sa-quote-title">Selected packages</h3><p>Your customer quote</p></div>
+            <span className="sa-quote-count">{lines.length}</span>
+          </div>
+          <div className="sa-sticky-quote-lines">
+            {empty ? <p className="sa-muted sa-quote-empty">Add packages from the catalogue to build this quote.</p> : lines.map((l) => (
+              <QuoteLineRow key={l.service.id} line={l}
+                onSetDiscount={(patch) => setLineDiscount(l.service.id, patch)}
+                onRemove={() => removeLine(l.service.id)} />
+            ))}
+          </div>
+          {!empty && <QuoteTotalsRows gross={totalsSel.gross} discount={totalsSel.discount}
+            total={totalsSel.total} usdRate={showUsd ? usdRate : undefined} />}
+          <button type="button" className="sa-prepare-quote" disabled={empty}
+            onClick={() => window.print()}><span>Prepare quote</span><span aria-hidden="true">→</span></button>
+          <p className="sa-quote-foot">Prices shown are demonstration values.</p>
+        </aside>
+
         {/* Package Ladder */}
         <details
           ref={ladderRef}
