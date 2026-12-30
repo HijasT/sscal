@@ -489,3 +489,5 @@ body:has(.km-shell) .aura {
 .km-dark .km-overview-chart-legend i.target{background:#58b9a6}
 .km-dark .km-overview-chart-legend i.sales{background:#a99bff}
 .km-dark .km-overview-chart-legend i.missed{background:#ff8f86}
+
+.km-brand-mark svg{display:block;width:100%;height:100%}
