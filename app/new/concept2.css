@@ -469,3 +469,14 @@ body:has(.km-shell) .aura {
 @media(max-width:560px){.km-overview-chart-foot{gap:8px}.km-overview-chart-foot strong{margin-left:0}}
 
 .km-overview-chart-legend i.missed{background:#d85b62}
+
+
+/* Beta 10 — stronger dark-mode chart legend contrast and clearer theme control. */
+.km-dark .km-overview-chart-bars i{background:#aaa5d2}
+.km-dark .km-overview-chart-bars b{background:#b8b0ff}
+.km-dark .km-overview-chart-bars b.tier-missed{background:#ff858d}
+.km-dark .km-overview-chart-legend i{background:#b8b0ff}
+.km-dark .km-overview-chart-legend i.target{background:#aaa5d2}
+.km-dark .km-overview-chart-legend i.missed{background:#ff858d}
+.km-icon-btn svg{width:19px;height:19px;stroke-width:2.1}
+.km-icon-btn{border-radius:9px}
