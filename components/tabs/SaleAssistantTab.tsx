@@ -116,7 +116,7 @@ export function SaleAssistantTab() {
   // behind the frozen search bar, a compact copy slides onto the search line.
   const filtersRef = useRef<HTMLDivElement>(null)
   const [compactGender, setCompactGender] = useState(false)
-  const [showLadderFab, setShowLadderFab] = useState(false)
+  const [showTopFab, setShowTopFab] = useState(false)
   const [compareOpen, setCompareOpen] = useState(false)
   const [suggDiscOpen, setSuggDiscOpen] = useState(false)
   const [openExtra, setOpenExtra] = useState<number | null>(null)
@@ -287,13 +287,28 @@ export function SaleAssistantTab() {
     }
   }, [lines, gender, hydrated])
 
-  // Show the floating "jump to ladder" button only while the ladder is off-screen.
+  // Show a compact return-to-top control after the user scrolls down.
   useEffect(() => {
-    const el = ladderRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const obs = new IntersectionObserver(([e]) => setShowLadderFab(!e.isIntersecting), { threshold: 0 })
-    obs.observe(el)
-    return () => obs.disconnect()
+    const onScroll = () => setShowTopFab(window.scrollY > 520)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Sidebar tool shortcuts open the matching in-page tool without duplicating its UI.
+  useEffect(() => {
+    const onTool = (event: Event) => {
+      const tool = (event as CustomEvent<string>).detail
+      if (tool === 'compare') setCompareOpen(true)
+      if (tool === 'suggest') setLadderOpen(true)
+      if (tool === 'picker') setFinderOpen(true)
+      window.setTimeout(() => {
+        const target = tool === 'compare' ? document.querySelector('.sa-compare-tool') : tool === 'suggest' ? ladderRef.current : document.querySelector('.sa-find')
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 40)
+    }
+    window.addEventListener('kleon:assistant-tool', onTool)
+    return () => window.removeEventListener('kleon:assistant-tool', onTool)
   }, [])
 
   // Publish the sticky search bar's live height so category headings can stack
@@ -328,10 +343,7 @@ export function SaleAssistantTab() {
     }
   }, [])
 
-  const jumpToLadder = () => {
-    setLadderOpen(true)
-    ladderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  const jumpToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   // Switching gender clears the selection — packages are gender-specific, so a
   // half-built men's quote shouldn't carry over to a women's one (and vice versa).
@@ -436,16 +448,8 @@ export function SaleAssistantTab() {
     : 0
 
   return (
-    <div className="card">
-      <div className="card-header">
-        <h2 className="card-title">Sale Assistant</h2>
-      </div>
-
+    <div className="card sa-card">
       <div className="sa">
-        <p className="sa-notice">
-          <Icon name="lock" />
-          <span>Everything runs locally in your browser and works offline. No data is ever sent out.</span>
-        </p>
 
 
         {/* Persistent quote — selection and per-line discounts stay available while browsing. */}
@@ -463,14 +467,12 @@ export function SaleAssistantTab() {
           </div>
           {!empty && <QuoteTotalsRows gross={totalsSel.gross} discount={totalsSel.discount}
             total={totalsSel.total} usdRate={showUsd ? usdRate : undefined} />}
-          <button type="button" className="sa-prepare-quote" disabled={empty}
-            onClick={() => window.print()}><span>Prepare quote</span><span aria-hidden="true">→</span></button>
-          <p className="sa-quote-foot">Prices shown are demonstration values.</p>
-        </aside>
+         </aside>
 
         {/* Package Ladder */}
         <details
           ref={ladderRef}
+          id="sa-tool-suggestion"
           className="sa-ladder"
           open={ladderOpen}
           onToggle={(e) => setLadderOpen((e.currentTarget as HTMLDetailsElement).open)}
@@ -811,7 +813,7 @@ export function SaleAssistantTab() {
 
         {/* Compare two packages */}
         <details
-          className="sa-ladder sa-compare-tool"
+          className="sa-ladder sa-compare-tool" id="sa-tool-compare"
           open={compareOpen}
           onToggle={(e) => setCompareOpen((e.currentTarget as HTMLDetailsElement).open)}
         >
@@ -941,11 +943,10 @@ export function SaleAssistantTab() {
           </div>
         )}
 
-        {showLadderFab && (
-          <button type="button" className="sa-ladder-fab" onClick={jumpToLadder}>
+        {showTopFab && (
+          <button type="button" className="sa-top-fab" onClick={jumpToTop} aria-label="Go to top">
             <Icon name="chevron" className="sa-chev-up" />
-            Package Ladder
-            {lines.length > 0 && <span className="sa-ladder-fab-n">{lines.length}</span>}
+            Go to top
           </button>
         )}
 
