@@ -214,6 +214,11 @@ export default function Home() {
                 {item.id === 'incentives' && <span className="km-nav-dot" />}
               </button>
             ))}
+            {screen === 'assistant' && <div className="km-nav-tools" aria-label="Sale Assistant tools">
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'compare'}))}>Package comparison</button>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'suggest'}))}>Package suggestion</button>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('kleon:assistant-tool',{detail:'picker'}))}>Package picker</button>
+            </div>}
           </div>
           <div className="km-sidebar-bottom">
             <div className="km-privacy">
