@@ -18,7 +18,7 @@
 export const APP_VERSION = '15.3.0'
 
 /** User-facing beta release sequence. Increment by one for each beta release. */
-export const BETA_VERSION = 7
+export const BETA_VERSION = 8
 
 export interface Tier {
   id: string

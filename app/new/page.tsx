@@ -18,6 +18,7 @@ import { getTier, loadStaffCenters, loadTiers } from '@/lib/utils'
 import { APP_VERSION, BETA_VERSION, DEFAULT_THEME, DEFAULT_ROBOT_ENABLED, CENTERS } from '@/lib/config'
 import { MoonIcon, SunIcon, SparklesIcon, SettingsIcon } from '@/components/icons'
 import './concept2.css'
+import './sale-assistant-beta8.css'
 
 type Screen = 'overview' | 'incentives' | 'assistant' | 'settings' | 'about'
 type CalcMode = 'bulk' | 'individual'
