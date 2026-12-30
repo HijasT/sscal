@@ -270,6 +270,7 @@ body:has(.km-shell) .aura {
 .km-overview-chart-legend span{display:flex;align-items:center;gap:6px}
 .km-overview-chart-legend i{width:7px;height:7px;border-radius:2px;background:#665ed0}
 .km-overview-chart-legend i.target{background:#d6d3f5}
+.km-overview-chart-legend i.missed{background:#e16b73}
 .km-overview-chart-foot{display:flex;align-items:baseline;gap:5px;border-top:1px solid var(--line);padding-top:11px;margin-top:10px;font-size:10px;color:var(--muted)}
 .km-overview-chart-foot b{font-size:12px;color:var(--ink)}
 .km-overview-chart-foot strong{margin-left:auto;color:var(--green);font-size:10px}
@@ -450,6 +451,9 @@ body:has(.km-shell) .aura {
 .km-dark .km-overview-chart-bars i{background:#77739e}
 .km-dark .km-overview-chart-bars b{background:#9a92f0}
 .km-dark .km-overview-chart-bars b.tier-missed{background:#e16b73}
+.km-dark .km-overview-chart-legend i{background:#9a92f0}
+.km-dark .km-overview-chart-legend i.target{background:#77739e}
+.km-dark .km-overview-chart-legend i.missed{background:#e16b73}
 .km-dark .km-overview-chart-bars b.tier-missed::before{background:#ffabb0}
 .km-dark .km-overview-progress{background:#394354}
 .km-dark .km-overview-open-report,.km-dark .km-overview-open-assistant{background:#252d3c;border-color:#3a4659;color:#c5c0ff}
