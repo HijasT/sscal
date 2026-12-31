@@ -25,6 +25,28 @@ test('Phase 3 pure selector preserves month, quarter, year and alltime behavior'
   assert.equal(selectBulkSheets(sheets,'alltime','Nov','26').length,2)
 })
 
+test('yearly aggregation keeps one employee when their name changes between monthly sheets',()=>{
+  const sheets=fixtures()
+  const first=sheets[0]
+  const second=sheets[1]
+  const coded=first.staff.find(person=>/AE01-227/.test(person.name))
+  assert.ok(coded)
+  second.staff=second.staff.map(person=>/AE01-227/.test(person.name)
+    ? {...person,name:'Updated Employee AE01-227'}
+    : person)
+  const selected=selectBulkSheets(sheets,'yearly','Nov','26')
+  const result=calculateBulkReport({
+    sheets:selected,manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'yearly',tiers:HISTORICAL_LEGACY_TIERS,
+  })
+  assert.equal(result.ok,true)
+  if(result.ok){
+    assert.equal(result.data.staffCount,3)
+    assert.equal(result.results.filter(person=>/AE01-227/.test(person.name)).length,1)
+    assert.equal(result.results.find(person=>/AE01-227/.test(person.name))?.name,'Updated Employee AE01-227')
+  }
+})
+
 test('Phase 3 bulk service preserves golden payout, metadata and bounded accounting remainder',()=>{
   const result=calculate(fixtures()[0])
   assert.equal(result.ok,true)
