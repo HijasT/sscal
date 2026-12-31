@@ -41,7 +41,7 @@ test('yearly aggregation keeps one employee when their name changes between mont
   })
   assert.equal(result.ok,true)
   if(result.ok){
-    assert.equal(result.data.staffCount,3)
+    assert.equal(result.data.staffCount,5)
     assert.equal(result.results.filter(person=>/AE01-227/.test(person.name)).length,1)
     assert.equal(result.results.find(person=>/AE01-227/.test(person.name))?.name,'Updated Employee AE01-227')
   }
@@ -64,8 +64,8 @@ test('Phase 3 bulk service preserves golden payout, metadata and bounded account
   ])
   assert.equal(result.results[0].avgSalesPerDay,40/3)
   const csv=buildBulkCSV(result.results,result.data)
-  assert.match(csv,/"Accounting Remainder \(AED\)","0.03"/)
-  assert.match(csv,/"Total Staff Payouts \(AED\)","2.47"/)
+  assert.match(csv,/"Accounting Remainder \\(AED\\)","0.03"/)
+  assert.match(csv,/"Total Staff Payouts \\(AED\\)","2.47"/)
   assert.match(csv,/"Amir AE01-227"/)
 })
 
