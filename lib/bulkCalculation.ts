@@ -10,7 +10,7 @@ import { auditRoundedIncentives } from './incentiveAudit'
 import type { Tier } from './config'
 import { validateStaffRoster } from './rosterValidation'
 
-export type BulkViewMode = 'monthly'|'q1'|'q2'|'q3'|'q4'|'h1'|'h2'|'yearly'|'alltime'
+export type BulkViewMode = 'monthly'|'custom'|'q1'|'q2'|'q3'|'q4'|'h1'|'h2'|'yearly'|'alltime'
 
 export interface BulkResult extends StaffData {
   achievement: number
@@ -54,7 +54,39 @@ export type BulkCalculationOutcome =
 
 export function selectBulkSheets(
   excelData: readonly ExcelData[], mode: BulkViewMode, month: string, year: string,
+  dateRange?: { start: string; end: string },
 ): ExcelData[] {
+  if (mode === 'custom') {
+    if (!dateRange?.start || !dateRange?.end || dateRange.start > dateRange.end) return []
+    const start = new Date(`${dateRange.start}T00:00:00Z`)
+    const end = new Date(`${dateRange.end}T00:00:00Z`)
+    return excelData.flatMap(sheet => {
+      const match = sheet.sheetName.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s*(\\d{2}|\\d{4})$/i)
+      if (!match) return []
+      const monthIndex = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(match[1].toLowerCase())
+      const yearNumber = match[2].length === 2 ? 2000 + Number(match[2]) : Number(match[2])
+      const monthStart = new Date(Date.UTC(yearNumber, monthIndex, 1))
+      const monthEnd = new Date(Date.UTC(yearNumber, monthIndex + 1, 0))
+      const from = start > monthStart ? start : monthStart
+      const to = end < monthEnd ? end : monthEnd
+      if (from > to) return []
+      const daysInMonth = monthEnd.getUTCDate()
+      const includedDays = Math.round((to.getTime() - from.getTime()) / 86400000) + 1
+      const fullMonth = includedDays === daysInMonth
+      const ratio = includedDays / daysInMonth
+      const staff = sheet.staff.map(person => {
+        if (fullMonth) return { ...person }
+        if (person.daily?.length) {
+          const daily = person.daily.filter(day => day.day >= from.getUTCDate() && day.day <= to.getUTCDate())
+          const workingDays = daily.length
+          const dubaiItCells = person.dubaiItCells?.filter(cell => cell.day >= from.getUTCDate() && cell.day <= to.getUTCDate())
+          return { ...person, daily, packages: daily.reduce((n,d)=>n+d.packages,0), sales: Math.round(daily.reduce((n,d)=>n+d.sales,0)*100)/100, clients: daily.reduce((n,d)=>n+d.clients,0), workingDays, dubaiItCells, nonDiscountedDubaiItCount: undefined, firstExplicitWorkedDay: daily.length ? Math.min(...daily.map(d=>d.day)) : undefined }
+        }
+        return { ...person, packages: Math.round(person.packages*ratio), sales: Math.round(person.sales*ratio*100)/100, clients: person.clients == null ? undefined : Math.round(person.clients*ratio), workingDays: Math.round(person.workingDays*ratio), dubaiItCells: person.dubaiItCells?.filter(cell => cell.day >= from.getUTCDate() && cell.day <= to.getUTCDate()), nonDiscountedDubaiItCount: undefined }
+      }).filter(person => person.sales !== 0 || person.packages !== 0 || person.workingDays !== 0 || (person.clients ?? 0) !== 0)
+      return [{ ...sheet, staff, target: Math.round(sheet.target * ratio * 100) / 100, teamTotal: { packages: staff.reduce((n,p)=>n+p.packages,0), sales: Math.round(staff.reduce((n,p)=>n+p.sales,0)*100)/100 }, sheetName: sheet.sheetName }]
+    })
+  }
   if (mode === 'alltime') return [...excelData]
   if (mode === 'yearly') return excelData.filter(d => d.sheetName.includes(year))
   if (mode === 'monthly') {

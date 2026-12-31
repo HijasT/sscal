@@ -7,7 +7,7 @@ import { projectMonthlySales } from '@/lib/salesProjection'
 import { comparePersonalSplit, contributionGroups, dailyTotals, monthComparison, productivityRanking } from '@/lib/bulkInsights'
 import { defaultInsightsMonth, insightMonths, monthlyStaff, monthlyIncentives } from '@/lib/insightMonthSelection'
 
-type ViewMode = 'monthly' | 'q1' | 'q2' | 'q3' | 'q4' | 'h1' | 'h2' | 'yearly' | 'alltime'
+type ViewMode = 'monthly' | 'custom' | 'q1' | 'q2' | 'q3' | 'q4' | 'h1' | 'h2' | 'yearly' | 'alltime'
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const money = (v: number) => 'AED ' + formatCurrency(v)
 
@@ -16,6 +16,8 @@ interface Props {
   viewMode: ViewMode
   selectedMonth: string
   selectedYear: string
+  customStartDate: string
+  customEndDate: string
   excludedNames: ReadonlySet<string>
   teamTarget: number
   p1Split: number
@@ -23,7 +25,7 @@ interface Props {
 
 /** Experimental analytics. Uses uploaded data only; no network or staff profiling. */
 export function BulkInsightsBeta({
-  excelData, viewMode, selectedMonth, selectedYear, excludedNames,
+  excelData, viewMode, selectedMonth, selectedYear, customStartDate, customEndDate, excludedNames,
   teamTarget, p1Split,
 }: Props) {
   const [goal, setGoal] = useState<'85' | '100' | '110' | 'custom'>('100')
@@ -126,7 +128,7 @@ export function BulkInsightsBeta({
       <div className="beta-head">
         <div>
           <h3>Performance Insights <span className="beta-label">BETA</span></h3>
-          <p>Exploratory sales analytics based on the selected month of your uploaded workbook.</p>
+          <p>Exploratory sales analytics based on the uploaded workbook. {viewMode === 'custom' ? `Calculator date range: ${customStartDate} to ${customEndDate}; monthly insight panels remain month-based.` : 'Select a month below for monthly insight panels.'}</p>
         </div>
         <label className="beta-month-picker" htmlFor="beta-insights-month">
           Month
