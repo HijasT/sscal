@@ -205,7 +205,6 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
       p1Split,
       excludedStaff,
       viewMode,
-      dateRange: viewMode === 'custom' ? { start: customStartDate, end: customEndDate } : undefined,
     })
     if (outcome.autoTarget !== undefined) setAutoTarget(outcome.autoTarget)
     if (outcome.sourceStaffCount !== undefined) setStaffCount(outcome.sourceStaffCount)
