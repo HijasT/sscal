@@ -61,7 +61,7 @@ export function selectBulkSheets(
     const start = new Date(`${dateRange.start}T00:00:00Z`)
     const end = new Date(`${dateRange.end}T00:00:00Z`)
     return excelData.flatMap(sheet => {
-      const match = sheet.sheetName.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*(\\d{2}|\\d{4})$/i)
+      const match = sheet.sheetName.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*(\d{2}|\d{4})$/i)
       if (!match) return []
       const monthIndex = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(match[1].toLowerCase())
       const yearNumber = match[2].length === 2 ? 2000 + Number(match[2]) : Number(match[2])
