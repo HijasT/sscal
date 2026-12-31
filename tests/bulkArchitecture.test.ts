@@ -34,7 +34,7 @@ test('yearly aggregation keeps one employee when their name changes between mont
   // The golden workbook has different people in November and December.
   // Add the same coded employee to December with a corrected display name so
   // this test actually exercises cross-month identity aggregation.
-  second.staff=[...second.staff,{
+  second.staff=[...second.staff.filter(person=>!/AE01-227/.test(person.name)),{
     ...coded,
     name:'Updated Employee AE01-227',
     packages:0,
