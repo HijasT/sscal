@@ -32,6 +32,8 @@ interface Props {
   viewMode: ViewMode
   selectedMonth: string
   selectedYear: string
+  customStartDate: string
+  customEndDate: string
   betaUnlocked?: boolean
   onHideBeta?: () => void
 }
@@ -94,7 +96,7 @@ function loadPersistedResults(): Partial<PersistedResults> {
   }
 }
 
-export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYear, betaUnlocked = false, onHideBeta }: Props) {
+export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYear, customStartDate, customEndDate, betaUnlocked = false, onHideBeta }: Props) {
   const persisted = loadPersistedResults()
   const [target, setTarget]           = useState(persisted.target ?? '')
   const [autoTarget, setAutoTarget]   = useState(persisted.autoTarget ?? 0)
@@ -158,7 +160,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
   }, [excelData])
 
   const getSheetsForView = (): ExcelData[] =>
-    selectBulkSheets(excelData, viewMode, selectedMonth, selectedYear)
+    selectBulkSheets(excelData, viewMode, selectedMonth, selectedYear, { start: customStartDate, end: customEndDate })
 
   const toggleExclude = (name: string) => {
     setExcluded(prev => {
@@ -179,7 +181,7 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
     const handle = setTimeout(() => handleCalculate(true), 400)
     return () => clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [excelData, viewMode, selectedMonth, selectedYear, target, p1Split, excludedStaff])
+  }, [excelData, viewMode, selectedMonth, selectedYear, customStartDate, customEndDate, target, p1Split, excludedStaff])
 
   // A manual Team Target overriding the sheet's own target: warn (in the popup)
   // so results aren't silently based on the wrong number.
@@ -816,6 +818,8 @@ export function BulkResultsView({ excelData, viewMode, selectedMonth, selectedYe
               viewMode={viewMode}
               selectedMonth={selectedMonth}
               selectedYear={selectedYear}
+              customStartDate={customStartDate}
+              customEndDate={customEndDate}
               excludedNames={excludedStaff}
               teamTarget={calculatedData.target}
               p1Split={p1Split}

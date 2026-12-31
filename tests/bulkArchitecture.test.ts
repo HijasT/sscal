@@ -25,6 +25,38 @@ test('Phase 3 pure selector preserves month, quarter, year and alltime behavior'
   assert.equal(selectBulkSheets(sheets,'alltime','Nov','26').length,2)
 })
 
+test('yearly aggregation keeps one employee when their name changes between monthly sheets',()=>{
+  const sheets=fixtures()
+  const first=sheets[0]
+  const second=sheets[1]
+  const coded=first.staff.find(person=>/AE01-227/.test(person.name))
+  assert.ok(coded)
+  // The golden workbook has different people in November and December.
+  // Add the same coded employee to December with a corrected display name so
+  // this test actually exercises cross-month identity aggregation.
+  second.staff=[...second.staff.filter(person=>!/AE01-227/.test(person.name)),{
+    ...coded,
+    name:'Updated Employee AE01-227',
+    packages:0,
+    sales:0,
+    workingDays:0,
+    clients:0,
+    dubaiItCells:[],
+    daily:[],
+  }]
+  const selected=selectBulkSheets(sheets,'yearly','Nov','26')
+  const result=calculateBulkReport({
+    sheets:selected,manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'yearly',tiers:HISTORICAL_LEGACY_TIERS,
+  })
+  assert.equal(result.ok,true,result.ok ? '' : result.error)
+  if(result.ok){
+    assert.equal(result.data.staffCount,5)
+    assert.equal(result.results.filter(person=>/AE01-227/.test(person.name)).length,1)
+    assert.equal(result.results.find(person=>/AE01-227/.test(person.name))?.name,'Updated Employee AE01-227')
+  }
+})
+
 test('Phase 3 bulk service preserves golden payout, metadata and bounded accounting remainder',()=>{
   const result=calculate(fixtures()[0])
   assert.equal(result.ok,true)
@@ -84,4 +116,48 @@ test('Phase 3 CSV composition rejects tampered remainder and protects spreadshee
   const mutated=result.results.map((person,i)=>i===0 ? {...person,name:'=HYPERLINK("bad")'}:person)
   const csv=buildBulkCSV(mutated,result.data)
   assert.match(csv,/"'=HYPERLINK\(""bad""\)"/)
+})
+
+
+test('custom date range includes boundary dates and prorates each monthly target',()=>{
+  const staff={name:'Range Tester AE99-001',packages:9,sales:90,workingDays:2,daily:[] as {day:number;sales:number;packages:number;clients:number}[]}
+  const sheets=[
+    {sheetName:'Sep 26',staff:[{...staff,daily:[{day:13,sales:10,packages:1,clients:0},{day:14,sales:20,packages:2,clients:1},{day:30,sales:30,packages:3,clients:1}]}],target:300,teamTotal:{packages:6,sales:60}},
+    {sheetName:'Oct 26',staff:[{...staff,daily:[{day:1,sales:40,packages:4,clients:1},{day:31,sales:50,packages:5,clients:1}]}],target:310,teamTotal:{packages:9,sales:90}},
+    {sheetName:'Nov 26',staff:[{...staff,daily:[{day:1,sales:60,packages:6,clients:1},{day:29,sales:70,packages:7,clients:1},{day:30,sales:80,packages:8,clients:1}]}],target:300,teamTotal:{packages:21,sales:210}},
+  ]
+  const selected=selectBulkSheets(sheets,'custom','','',{start:'2026-09-14',end:'2026-11-29'})
+  assert.deepEqual(selected.map(s=>s.sheetName),['Sep 26','Oct 26','Nov 26'])
+  assert.equal(selected[0].target,170)
+  assert.equal(selected[1].target,310)
+  assert.equal(selected[2].target,290)
+  assert.equal(selected.reduce((n,s)=>n+s.target,0),770)
+  assert.equal(selected.reduce((n,s)=>n+s.teamTotal.sales,0),270)
+})
+
+
+test('multi-month periods calculate each month separately and sum staff incentives',()=>{
+  const sheets=fixtures()
+  const monthly=sheets.map(sheet=>calculateBulkReport({
+    sheets:[sheet],manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'monthly',tiers:HISTORICAL_LEGACY_TIERS,
+  }))
+  assert.ok(monthly.every(result=>result.ok))
+  const combined=calculateBulkReport({
+    sheets,manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'yearly',tiers:HISTORICAL_LEGACY_TIERS,
+  })
+  assert.equal(combined.ok,true)
+  if(!combined.ok || monthly.some(result=>!result.ok))return
+  const monthResults=monthly.filter((result):result is Extract<typeof result,{ok:true}>=>result.ok)
+  const summedPool=monthResults.reduce((sum,result)=>sum+result.data.totalPool,0)
+  const summedP1=monthResults.reduce((sum,result)=>sum+result.data.p1Pool,0)
+  const summedP2=monthResults.reduce((sum,result)=>sum+result.data.p2Pool,0)
+  assert.equal(combined.data.totalPool,summedPool)
+  assert.equal(combined.data.p1Pool,summedP1)
+  assert.equal(combined.data.p2Pool,summedP2)
+  for(const person of combined.results){
+    const expected=monthResults.reduce((sum,result)=>sum+(result.results.find(row=>row.name===person.name)?.totalIncentive??0),0)
+    assert.equal(person.totalIncentive,expected,person.name)
+  }
 })

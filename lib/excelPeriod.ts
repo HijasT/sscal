@@ -1,5 +1,5 @@
 import type { StaffData, ExcelData } from './excelTypes'
-import { SHORT_MONTHS, sortSheetNamesChronologically } from './excelSheetNames'
+import { SHORT_MONTHS, sortSheetNamesChronologically, extractEmployeeCode } from './excelSheetNames'
 
 export function getAvailableMonths(data: ExcelData[]): string[] {
   return sortSheetNamesChronologically(data.map((d) => d.sheetName))
@@ -37,21 +37,30 @@ export function aggregateSheets(sheets: ExcelData[]): ExcelData {
 
   sheets.forEach((sheet) => {
     sheet.staff.forEach((person) => {
-      if (!aggregated[person.name]) {
-        aggregated[person.name] = {
+      // Employee codes are the stable identity across monthly sheets. Names can
+      // change in the tracker (including after a staff-record correction), so
+      // aggregate coded employees by code rather than treating each name as a
+      // different person. The latest sheet's display name is retained.
+      const code = extractEmployeeCode(person.name)
+      const key = code ? `code:${code}` : `name:${person.name.trim().toLocaleLowerCase('en')}`
+      const existing = aggregated[key]
+      if (!existing) {
+        aggregated[key] = {
           name: person.name, packages: 0, sales: 0, workingDays: 0, clients: 0,
           dubaiItCells: [],
         }
+      } else {
+        aggregated[key]!.name = person.name
       }
-      aggregated[person.name]!.packages    += person.packages
-      aggregated[person.name]!.sales       += person.sales
-      aggregated[person.name]!.workingDays += person.workingDays
+      aggregated[key]!.packages    += person.packages
+      aggregated[key]!.sales       += person.sales
+      aggregated[key]!.workingDays += person.workingDays
       if (person.dubaiItCells?.length) {
-        aggregated[person.name]!.dubaiItCells!.push(...person.dubaiItCells.map(cell => ({ ...cell, sourceSheet: sheet.sheetName })))
+        aggregated[key]!.dubaiItCells!.push(...person.dubaiItCells.map(cell => ({ ...cell, sourceSheet: sheet.sheetName })))
       }
       if (person.clients) {
-        aggregated[person.name]!.clients =
-          (aggregated[person.name]!.clients || 0) + person.clients
+        aggregated[key]!.clients =
+          (aggregated[key]!.clients || 0) + person.clients
       }
     })
     totalPackages += sheet.teamTotal.packages

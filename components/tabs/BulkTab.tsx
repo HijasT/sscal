@@ -7,7 +7,7 @@ import { getFresh, setFresh, clearFresh } from '@/lib/storage'
 import { notify } from '@/lib/notify'
 import { scopeUploadWarnings } from '@/lib/uploadWarningScope'
 
-type ViewMode = 'monthly' | 'q1' | 'q2' | 'q3' | 'q4' | 'h1' | 'h2' | 'yearly' | 'alltime'
+type ViewMode = 'monthly' | 'custom' | 'q1' | 'q2' | 'q3' | 'q4' | 'h1' | 'h2' | 'yearly' | 'alltime'
 
 const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const getCurrentMonthShort = () => SHORT_MONTHS[new Date().getMonth()]
@@ -22,6 +22,8 @@ interface PersistedUpload {
   viewMode: ViewMode
   selectedMonth: string
   selectedYear: string
+  customStartDate: string
+  customEndDate: string
 }
 
 function loadPersistedUpload(): Partial<PersistedUpload> {
@@ -43,6 +45,8 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
   const [viewMode, setViewMode] = useState<ViewMode>('monthly')
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthShort())
   const [selectedYear, setSelectedYear] = useState(getCurrentYearShort())
+  const [customStartDate, setCustomStartDate] = useState('')
+  const [customEndDate, setCustomEndDate] = useState('')
   const [excelData, setExcelData] = useState<ExcelData[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const [parseWarnings, setParseWarnings] = useState<string[]>([])
@@ -81,6 +85,8 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
     if (persisted.viewMode !== undefined) setViewMode(persisted.viewMode)
     if (persisted.selectedMonth !== undefined) setSelectedMonth(persisted.selectedMonth)
     if (persisted.selectedYear !== undefined) setSelectedYear(persisted.selectedYear)
+    if (persisted.customStartDate !== undefined) setCustomStartDate(persisted.customStartDate)
+    if (persisted.customEndDate !== undefined) setCustomEndDate(persisted.customEndDate)
     setHasHydrated(true)
   }, [])
 
@@ -94,8 +100,8 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
   useEffect(() => {
     if (!hasHydrated || typeof window === 'undefined') return
     if (excelData.length === 0) return clearFresh('local', STORAGE_KEY)
-    setFresh('local', STORAGE_KEY, JSON.stringify({ excelData, viewMode, selectedMonth, selectedYear }))
-  }, [hasHydrated, excelData, viewMode, selectedMonth, selectedYear])
+    setFresh('local', STORAGE_KEY, JSON.stringify({ excelData, viewMode, selectedMonth, selectedYear, customStartDate, customEndDate }))
+  }, [hasHydrated, excelData, viewMode, selectedMonth, selectedYear, customStartDate, customEndDate])
 
   // Extract available years from excelData
   useEffect(() => {
@@ -230,7 +236,7 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
           {/* View Selectors - Above Tabs */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: viewMode === 'monthly' ? '1fr 1fr 1fr' : viewMode === 'alltime' ? '1fr' : '1fr 1fr',
+            gridTemplateColumns: viewMode === 'monthly' ? '1fr 1fr 1fr' : viewMode === 'alltime' ? '1fr' : viewMode === 'custom' ? '1fr' : '1fr 1fr',
             gap: '12px',
             marginBottom: '16px',
             padding: '16px',
@@ -272,6 +278,7 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
                 }}
               >
                 <option value="monthly">Monthly</option>
+                <option value="custom">Custom Date Range</option>
                 <option value="q1">Q1 (Jan-Mar)</option>
                 <option value="q2">Q2 (Apr-Jun)</option>
                 <option value="q3">Q3 (Jul-Sep)</option>
@@ -333,8 +340,8 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
               </div>
             )}
 
-            {/* YEAR (all modes except alltime) */}
-            {viewMode !== 'alltime' && (
+            {/* YEAR (all modes except alltime and custom) */}
+            {viewMode !== 'alltime' && viewMode !== 'custom' && (
               <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
                 <label style={{
                   fontSize: '11px',
@@ -373,6 +380,16 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
                 </select>
               </div>
             )}
+            {viewMode === 'custom' && (
+              <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'12px',gridColumn:'1 / -1'}}>
+                <label style={{display:'flex',flexDirection:'column',gap:'8px',fontSize:'11px',fontWeight:700,color:'var(--text-muted)'}}>START DATE
+                  <input type="date" value={customStartDate} max={customEndDate || undefined} onChange={e=>setCustomStartDate(e.target.value)} style={{padding:'12px',fontSize:'14px',color:'var(--text-primary)',background:'var(--bg-secondary)',border:'1px solid var(--border-color)',borderRadius:'var(--radius-md)'}} />
+                </label>
+                <label style={{display:'flex',flexDirection:'column',gap:'8px',fontSize:'11px',fontWeight:700,color:'var(--text-muted)'}}>END DATE
+                  <input type="date" value={customEndDate} min={customStartDate || undefined} onChange={e=>setCustomEndDate(e.target.value)} style={{padding:'12px',fontSize:'14px',color:'var(--text-primary)',background:'var(--bg-secondary)',border:'1px solid var(--border-color)',borderRadius:'var(--radius-md)'}} />
+                </label>
+              </div>
+            )}
           </div>
 
           <BulkResultsView
@@ -380,6 +397,8 @@ export function BulkTab({ modeSwitch, onWorkbookStatusChange }: { modeSwitch?: R
             viewMode={viewMode}
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}
+            customStartDate={customStartDate}
+            customEndDate={customEndDate}
             betaUnlocked={betaUnlocked}
             onHideBeta={() => setBetaUnlocked(false)}
           />
