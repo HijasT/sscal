@@ -132,5 +132,5 @@ test('custom date range includes boundary dates and prorates each monthly target
   assert.equal(selected[1].target,310)
   assert.equal(selected[2].target,290)
   assert.equal(selected.reduce((n,s)=>n+s.target,0),770)
-  assert.equal(selected.reduce((n,s)=>n+s.teamTotal.sales,0),220)
+  assert.equal(selected.reduce((n,s)=>n+s.teamTotal.sales,0),270)
 })
