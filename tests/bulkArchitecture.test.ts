@@ -120,7 +120,7 @@ test('Phase 3 CSV composition rejects tampered remainder and protects spreadshee
 
 
 test('custom date range includes boundary dates and prorates each monthly target',()=>{
-  const staff={name:'Range Tester AE99-001',packages:0,sales:0,workingDays:0,daily:[] as {day:number;sales:number;packages:number;clients:number}[]}
+  const staff={name:'Range Tester AE99-001',packages:9,sales:90,workingDays:2,daily:[] as {day:number;sales:number;packages:number;clients:number}[]}
   const sheets=[
     {sheetName:'Sep 26',staff:[{...staff,daily:[{day:13,sales:10,packages:1,clients:0},{day:14,sales:20,packages:2,clients:1},{day:30,sales:30,packages:3,clients:1}]}],target:300,teamTotal:{packages:6,sales:60}},
     {sheetName:'Oct 26',staff:[{...staff,daily:[{day:1,sales:40,packages:4,clients:1},{day:31,sales:50,packages:5,clients:1}]}],target:310,teamTotal:{packages:9,sales:90}},
