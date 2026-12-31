@@ -31,9 +31,19 @@ test('yearly aggregation keeps one employee when their name changes between mont
   const second=sheets[1]
   const coded=first.staff.find(person=>/AE01-227/.test(person.name))
   assert.ok(coded)
-  second.staff=second.staff.map(person=>/AE01-227/.test(person.name)
-    ? {...person,name:'Updated Employee AE01-227'}
-    : person)
+  // The golden workbook has different people in November and December.
+  // Add the same coded employee to December with a corrected display name so
+  // this test actually exercises cross-month identity aggregation.
+  second.staff=[...second.staff,{
+    ...coded,
+    name:'Updated Employee AE01-227',
+    packages:0,
+    sales:0,
+    workingDays:0,
+    clients:0,
+    dubaiItCells:[],
+    daily:[],
+  }]
   const selected=selectBulkSheets(sheets,'yearly','Nov','26')
   const result=calculateBulkReport({
     sheets:selected,manualTarget:'',p1Split:50,excludedStaff:new Set(),
@@ -64,8 +74,8 @@ test('Phase 3 bulk service preserves golden payout, metadata and bounded account
   ])
   assert.equal(result.results[0].avgSalesPerDay,40/3)
   const csv=buildBulkCSV(result.results,result.data)
-  assert.match(csv,/"Accounting Remainder \\(AED\\)","0.03"/)
-  assert.match(csv,/"Total Staff Payouts \\(AED\\)","2.47"/)
+  assert.match(csv,/"Accounting Remainder \(AED\)","0.03"/)
+  assert.match(csv,/"Total Staff Payouts \(AED\)","2.47"/)
   assert.match(csv,/"Amir AE01-227"/)
 })
 
