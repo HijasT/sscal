@@ -125,42 +125,84 @@ export function calculateBulkReport(input: {
   if (!Number.isFinite(finalTarget) || finalTarget <= 0) {
     return { ok:false,error:'Enter a valid Team Target or correct the Excel sheet.',autoTarget,sourceStaffCount }
   }
-  const staff = aggregated.staff.filter(p => !excludedStaff.has(p.name))
-  if (!staff.length) return { ok:false,error:'Keep at least one staff member included.',autoTarget,sourceStaffCount }
-  const n = staff.length
-  const teamSales=staff.reduce((sum,p)=>sum+p.sales,0)
-  const teamPackages=staff.reduce((sum,p)=>sum+p.packages,0)
-  const teamClients=staff.reduce((sum,p)=>sum+(p.clients??0),0)
   const tiers=input.tiers ?? loadTiers()
-  const payout=calculateTeamIncentives(finalTarget,staff,p1Split,tiers)
-  if ('error' in payout) return { ok:false,error:payout.error,autoTarget,sourceStaffCount }
-  const {pool:totalPool,p1Pool,p2Pool,remainderFils,staffTotalFils}=payout.value
-  const achievement=teamSales/finalTarget*100
-  const tier=getTier(achievement,tiers)
-  const results:BulkResult[]=staff.map((person,index)=>{
-    const award=payout.value.staff[index]
+  const identity = (name: string) => {
+    const code = name.match(/\\b[A-Z]{2}\\d{2}-\\d{3}\\b/i)?.[0]?.toUpperCase()
+    return code ? `code:${code}` : `name:${name.trim().toLocaleLowerCase('en')}`
+  }
+  const excludedKeys = new Set(aggregated.staff.filter(person => excludedStaff.has(person.name)).map(person => identity(person.name)))
+  const includedAggregated = aggregated.staff.filter(person => !excludedKeys.has(identity(person.name)))
+  if (!includedAggregated.length) return { ok:false,error:'Keep at least one staff member included.',autoTarget,sourceStaffCount }
+  const n = includedAggregated.length
+  const teamSales=includedAggregated.reduce((sum,p)=>sum+p.sales,0)
+  const teamPackages=includedAggregated.reduce((sum,p)=>sum+p.packages,0)
+  const teamClients=includedAggregated.reduce((sum,p)=>sum+(p.clients??0),0)
+
+  // Multi-month periods are a sum of independent monthly incentive calculations.
+  // This preserves each month's achievement tier and that month's eligible roster.
+  const monthly = sheets.map(sheet => {
+    const monthStaff = sheet.staff.filter(person => !excludedKeys.has(identity(person.name)))
+    const monthTarget = manualTarget.trim()
+      ? (autoTarget > 0 ? sheet.target * finalTarget / autoTarget : finalTarget / sheets.length)
+      : sheet.target
+    if (!monthStaff.length) return { sheet, target: monthTarget, payout: null as null, achievement: 0, tier: getTier(0,tiers) }
+    const monthSales = monthStaff.reduce((sum,person)=>sum+person.sales,0)
+    const payout = calculateTeamIncentives(monthTarget,monthStaff,p1Split,tiers)
+    if ('error' in payout) return { sheet,target:monthTarget,payout:null as null,achievement:monthTarget > 0 ? monthSales/monthTarget*100 : 0,tier:getTier(0,tiers),error:payout.error }
+    const achievement = monthTarget > 0 ? monthSales/monthTarget*100 : 0
+    return { sheet,target:monthTarget,payout:payout.value,achievement,tier:getTier(achievement,tiers) }
+  })
+  const monthlyError = monthly.find(item => 'error' in item)
+  if (monthlyError && 'error' in monthlyError) return {ok:false,error:monthlyError.error,autoTarget,sourceStaffCount}
+
+  const overallAchievement=teamSales/finalTarget*100
+  const tier=getTier(overallAchievement,tiers)
+  const resultByIdentity = new Map(includedAggregated.map(person => [identity(person.name), {
+    person,p1Fils:0,p2Fils:0,totalFils:0,contributionWeighted:0,contributionWeight:0,
+    tierNames:new Set<string>(),tierRates:new Set<number>(),
+  }]))
+  let totalPoolFils=0, p1PoolFils=0, p2PoolFils=0, remainderFils=0, staffTotalFils=0
+  for (const month of monthly) {
+    if (!month.payout) continue
+    totalPoolFils += month.payout.poolFils
+    p1PoolFils += Math.round(month.payout.p1Pool*100)
+    p2PoolFils += Math.round(month.payout.p2Pool*100)
+    remainderFils += month.payout.remainderFils
+    staffTotalFils += month.payout.staffTotalFils
+    for (const award of month.payout.staff) {
+      const row=resultByIdentity.get(identity(award.name))
+      if (!row) continue
+      row.p1Fils += Math.round(award.p1*100)
+      row.p2Fils += Math.round(award.p2*100)
+      row.totalFils += Math.round(award.totalIncentive*100)
+      row.contributionWeighted += award.contribution * award.sales
+      row.contributionWeight += award.sales
+      row.tierNames.add(month.tier.name)
+      row.tierRates.add(month.tier.rate)
+    }
+  }
+  const results:BulkResult[]=includedAggregated.map(person=>{
+    const row=resultByIdentity.get(identity(person.name))!
     const days=Math.max(person.workingDays,1)
     const clients=person.clients??0
+    const tierNames=[...row.tierNames]
+    const tierRates=[...row.tierRates]
     return {
-      ...person,
-      achievement,
-      tierName:tier.name,
-      tierRate:tier.rate,
-      totalIncentive:award.totalIncentive,
-      p1:award.p1,
-      p2:award.p2,
-      contribution:award.contribution,
-      avgPackagesPerDay:person.packages/days,
-      avgSalesPerDay:person.sales/days,
-      avgClientsPerDay:clients/days,
-      maxKpiClients:clients*20,
+      ...person,achievement:overallAchievement,
+      tierName:tierNames.length ? tierNames.join(' + ') : tier.name,
+      tierRate:tierRates.length===1 ? tierRates[0] : tier.rate,
+      totalIncentive:row.totalFils/100,p1:row.p1Fils/100,p2:row.p2Fils/100,
+      contribution:row.contributionWeight ? row.contributionWeighted/row.contributionWeight : 0,
+      avgPackagesPerDay:person.packages/days,avgSalesPerDay:person.sales/days,
+      avgClientsPerDay:clients/days,maxKpiClients:clients*20,
     }
   })
+  const totalPool=totalPoolFils/100, p1Pool=p1PoolFils/100, p2Pool=p2PoolFils/100
   const issue=auditRoundedIncentives(teamSales,totalPool,p1Pool,p2Pool,results,remainderFils)
   if(issue) return {ok:false,error:issue,autoTarget,sourceStaffCount}
   results.sort((a,b)=>b.sales-a.sales)
   return {ok:true,results,autoTarget,sourceStaffCount,data:{
-    teamAchievement:achievement,tier,totalPool,p1Pool,p2Pool,
+    teamAchievement:overallAchievement,tier,totalPool,p1Pool,p2Pool,
     payoutPolicy:'accounting-remainder-v1',remainderFils,staffTotalFils,
     target:finalTarget,teamSales,teamPackages,teamClients,
     avgSales:teamSales/n,avgPackages:teamPackages/n,avgClients:teamClients/n,
