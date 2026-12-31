@@ -153,7 +153,7 @@ export function calculateBulkReport(input: {
     return { sheet,target:monthTarget,payout:payout.value,achievement,tier:getTier(achievement,tiers) }
   })
   const monthlyError = monthly.find(item => 'error' in item)
-  if (monthlyError && 'error' in monthlyError) return {ok:false,error:monthlyError.error,autoTarget,sourceStaffCount}
+  if (monthlyError && 'error' in monthlyError) return {ok:false,error:monthlyError.error ?? 'A monthly incentive calculation failed.',autoTarget,sourceStaffCount}
 
   const overallAchievement=teamSales/finalTarget*100
   const tier=getTier(overallAchievement,tiers)
