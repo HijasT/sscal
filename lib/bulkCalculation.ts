@@ -161,14 +161,12 @@ export function calculateBulkReport(input: {
     person,p1Fils:0,p2Fils:0,totalFils:0,contributionWeighted:0,contributionWeight:0,
     tierNames:new Set<string>(),tierRates:new Set<number>(),
   }]))
-  let totalPoolFils=0, p1PoolFils=0, p2PoolFils=0, remainderFils=0, staffTotalFils=0
+  let totalPoolFils=0, p1PoolFils=0, p2PoolFils=0
   for (const month of monthly) {
     if (!month.payout) continue
     totalPoolFils += month.payout.poolFils
     p1PoolFils += Math.round(month.payout.p1Pool*100)
     p2PoolFils += Math.round(month.payout.p2Pool*100)
-    remainderFils += month.payout.remainderFils
-    staffTotalFils += month.payout.staffTotalFils
     for (const award of month.payout.staff) {
       const row=resultByIdentity.get(identity(award.name))
       if (!row) continue
@@ -197,6 +195,8 @@ export function calculateBulkReport(input: {
       avgClientsPerDay:clients/days,maxKpiClients:clients*20,
     }
   })
+  const staffTotalFils=results.reduce((sum,person)=>sum+Math.round(person.totalIncentive*100),0)
+  const remainderFils=totalPoolFils-staffTotalFils
   const totalPool=totalPoolFils/100, p1Pool=p1PoolFils/100, p2Pool=p2PoolFils/100
   const issue=auditRoundedIncentives(teamSales,totalPool,p1Pool,p2Pool,results,remainderFils)
   if(issue) return {ok:false,error:issue,autoTarget,sourceStaffCount}
