@@ -134,3 +134,30 @@ test('custom date range includes boundary dates and prorates each monthly target
   assert.equal(selected.reduce((n,s)=>n+s.target,0),770)
   assert.equal(selected.reduce((n,s)=>n+s.teamTotal.sales,0),270)
 })
+
+
+test('multi-month periods calculate each month separately and sum staff incentives',()=>{
+  const sheets=fixtures()
+  const monthly=sheets.map(sheet=>calculateBulkReport({
+    sheets:[sheet],manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'monthly',tiers:HISTORICAL_LEGACY_TIERS,
+  }))
+  assert.ok(monthly.every(result=>result.ok))
+  const combined=calculateBulkReport({
+    sheets,manualTarget:'',p1Split:50,excludedStaff:new Set(),
+    viewMode:'yearly',tiers:HISTORICAL_LEGACY_TIERS,
+  })
+  assert.equal(combined.ok,true)
+  if(!combined.ok || monthly.some(result=>!result.ok))return
+  const monthResults=monthly.filter((result):result is Extract<typeof result,{ok:true}>=>result.ok)
+  const summedPool=monthResults.reduce((sum,result)=>sum+result.data.totalPool,0)
+  const summedP1=monthResults.reduce((sum,result)=>sum+result.data.p1Pool,0)
+  const summedP2=monthResults.reduce((sum,result)=>sum+result.data.p2Pool,0)
+  assert.equal(combined.data.totalPool,summedPool)
+  assert.equal(combined.data.p1Pool,summedP1)
+  assert.equal(combined.data.p2Pool,summedP2)
+  for(const person of combined.results){
+    const expected=monthResults.reduce((sum,result)=>sum+(result.results.find(row=>row.name===person.name)?.totalIncentive??0),0)
+    assert.equal(person.totalIncentive,expected,person.name)
+  }
+})
