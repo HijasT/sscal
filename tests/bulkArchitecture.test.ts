@@ -49,7 +49,7 @@ test('yearly aggregation keeps one employee when their name changes between mont
     sheets:selected,manualTarget:'',p1Split:50,excludedStaff:new Set(),
     viewMode:'yearly',tiers:HISTORICAL_LEGACY_TIERS,
   })
-  assert.equal(result.ok,true)
+  assert.equal(result.ok,true,result.ok ? '' : result.error)
   if(result.ok){
     assert.equal(result.data.staffCount,5)
     assert.equal(result.results.filter(person=>/AE01-227/.test(person.name)).length,1)
